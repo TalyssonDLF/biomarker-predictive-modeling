@@ -440,7 +440,31 @@ python -m biomarker_modeling.nhanes_multicycle --trials 12 --bootstrap 200
 
 [Multi-cycle workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4a.yml). Expanded fasting harmonization, larger search budgets, foundation models and independent clinical validation are not part of this first v4a experiment.
 
-### 25. References and citation
+### 25. Verified v4a results — increased development data
+
+[Successful v4a workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46930598612), [aggregate artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46930598612/artifacts/15632618513). Eight specific tests passed. 41,058 eligible participants: 31,694 in development (19,013 fit), 9,364 reserved across 2005–06 and 2011–12. Single-cycle control: 5,087 development (3,052 fit). All eight matched models improved weighted ROC-AUC, average precision and Brier in both historical holdouts with and without HbA1c. Classification metrics did not all improve simultaneously.
+
+| Model, with HbA1c | 2005–06 single | 2005–06 pooled | 2011–12 single | 2011–12 pooled |
+| --- | ---: | ---: | ---: | ---: |
+| Stacking | 93.85% | 94.74% | 94.81% | 95.72% |
+| XGBoost | 93.00% | 94.68% | 94.73% | 95.71% |
+| CatBoost | 93.38% | 94.44% | 94.67% | 95.42% |
+| Histogram gradient boosting | 92.84% | 94.67% | 94.21% | 95.60% |
+
+ROC-AUC, not accuracy. Matched participants and unchanged fixed learner settings within each comparison. Pooled stacking without HbA1c reached 87.02% ROC-AUC on 2011–12 (85.38% control). These comparisons include diversity and recalibration effects, not a pure causal sample-size effect. Paired intervals are in the aggregate artifact; no superiority claim without review.
+
+### 26. Expanded multi-cycle research (protocol v4b)
+
+Combine six-cycle development with harmonized anthropometry, blood pressure, urinary albumin/creatinine, smoking and derived indices. A separate positive-fasting-weight cohort adds fasting glucose, insulin, triglycerides and metabolic indices. Older cycles use historical file mappings; non-comparable sedentary-time variable excluded. Compare 23, 38 and 45 features (and no-HbA1c variants) on matched cohorts. Reserve 2003–04 as a new historical holdout, with 2005–06 and 2011–12 now exploratory. Fixed OOF stacking, separate 30-trial Pareto CatBoost searches, availability specialists with independent router calibration/thresholds/conformal sets, block-missingness stress and approximate paired intervals. See [protocol v4b](docs/nhanes-v4b.md). Results pending successful execution; no clinical inference or clinical validation.
+
+```sh
+python -m pip install -e ".[research,boosting,advanced,dev]"
+python -m biomarker_modeling.nhanes_v4b --trials 30 --bootstrap 200
+```
+
+[Automated v4b workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4b.yml).
+
+### 27. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/

@@ -19,7 +19,7 @@ from threadpoolctl import threadpool_limits
 from .model_registry import build_model, BASE_MODELS, OPTIONAL_MODELS
 from .panel_benchmark import _logits
 
-CYCLES = {2005: "D", 2007: "E", 2009: "F", 2011: "G", 2013: "H", 2015: "I", 2017: "J", 2021: "L"}
+CYCLES = {2003: "C", 2005: "D", 2007: "E", 2009: "F", 2011: "G", 2013: "H", 2015: "I", 2017: "J", 2021: "L"}
 # CDC codebooks; source values already use the listed canonical scales.
 TABLES = {
     "DEMO": {"RIDAGEYR": "age", "RIAGENDR": "sex_code", "WTMEC2YR": "weight",
