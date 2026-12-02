@@ -2,7 +2,7 @@
 from math import isfinite
 from .observations import Observation, NormalizedObservation
 
-CATALOG_VERSION = "0.2.0"
+CATALOG_VERSION = "0.3.0"
 # Each entry refers to the exact measurement concept at https://loinc.org/<code>/.
 # UCUM numerical scale changes only; do not convert mass to molar concepts.
 _CATALOG = {
@@ -13,6 +13,16 @@ _CATALOG = {
     "751-8": ("10*3/uL", {"10*3/uL": 1.0, "10*9/L": 1.0}),
     "731-0": ("10*3/uL", {"10*3/uL": 1.0, "10*9/L": 1.0}),
     "777-3": ("10*3/uL", {"10*3/uL": 1.0, "10*9/L": 1.0}),
+    "2160-0": ("mg/dL", {"mg/dL": 1.0, "g/L": 100.0}),
+    "3094-0": ("mg/dL", {"mg/dL": 1.0, "g/L": 100.0}),
+    "2951-2": ("mmol/L", {"mmol/L": 1.0}),
+    "2823-3": ("mmol/L", {"mmol/L": 1.0}),
+    "1742-6": ("U/L", {"U/L": 1.0}),
+    "1920-8": ("U/L", {"U/L": 1.0}),
+    "2571-8": ("mg/dL", {"mg/dL": 1.0, "g/L": 100.0}),
+    "2093-3": ("mg/dL", {"mg/dL": 1.0, "g/L": 100.0}),
+    "2085-9": ("mg/dL", {"mg/dL": 1.0, "g/L": 100.0}),
+    "4548-4": ("%", {"%": 1.0}),
 }
 
 

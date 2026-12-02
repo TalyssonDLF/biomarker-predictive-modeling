@@ -2,7 +2,7 @@
 
 **An experimental framework for explainable, laboratory-based clinical prediction research.**
 
-Version 0.2.0 | Research software | Python 3.11+
+Version 0.3.0 | Research software | Python 3.11+
 
 > **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. All included experiments use artificial data and artificial outcomes.
 
@@ -23,13 +23,13 @@ The intended contribution is a reproducible framework, not a claim of novel diag
 1. Accept structured quantitative laboratory observations; future document extraction will preserve source provenance.
 2. Validate terminology, measurement units and reference intervals against a versioned catalog.
 3. Construct fixed-schema features, preserving missingness and original measurements.
-4. Compare logistic regression and gradient boosting; assess raw versus engineered features.
+4. Compare logistic regression and gradient boosting; assess raw versus engineered features. Optional CatBoost, XGBoost and LightGBM backends are available.
 5. Fit probability calibration on independent patient groups and measure on a separate held-out test set.
-6. In future work, evaluate external cohorts, subgroup performance, explanation stability, clinical utility and evidence retrieval.
+6. Use as-of-index longitudinal features and grouped cross-validation; in future work, evaluate external cohorts, subgroup performance, explanation stability, clinical utility and evidence retrieval.
 
 ### 4. Potential applications
 
-Research into hematological, metabolic and renal patterns, longitudinal biomarker changes, and decision support for qualified clinicians. These are prospective research directions, not supported clinical indications. The initial feature catalog covers selected hematology and glucose measurements only.
+Research into hematological, metabolic and renal patterns, longitudinal biomarker changes, and decision support for qualified clinicians. These are prospective research directions, not supported clinical indications. The current catalog covers 17 selected hematological, metabolic, renal and hepatic measurements.
 
 ### 5. Limitations and ethics
 
@@ -70,6 +70,10 @@ python -m pytest
 ```sh
 python -m biomarker_modeling.benchmark
 python -m biomarker_modeling.panel_benchmark
+python -m biomarker_modeling.grouped_evaluation
+# Optional model families:
+python -m pip install -e ".[boosting]"
+python -m biomarker_modeling.grouped_evaluation --extended
 ```
 
 The first experiment is the original arbitrary-feature smoke test. The second generates artificial laboratory panels, runs them through the real normalization and feature pipeline, compares raw and engineered feature sets, and reports calibrated and uncalibrated metrics. Both emit JSON; neither exposes disease predictions.
@@ -107,13 +111,32 @@ Duplicate analytes, unsupported code/unit combinations and invalid quantities ar
 | 731-0 | Lymphocytes, automated absolute count | 10*3/uL |
 | 777-3 | Platelets, automated absolute count | 10*3/uL |
 
+| 2160-0 | creatinine | mg/dL |
+| 3094-0 | bun | mg/dL |
+| 2951-2 | sodium | mmol/L |
+| 2823-3 | potassium | mmol/L |
+| 1742-6 | alt | U/L |
+| 1920-8 | ast | U/L |
+| 2571-8 | triglycerides | mg/dL |
+| 2093-3 | total cholesterol | mg/dL |
+| 2085-9 | hdl cholesterol | mg/dL |
+| 4548-4 | hba1c | % |
+
 This is a curated subset, not a complete LOINC/UCUM implementation. No automatic inference of specimen, assay, fasting state, or conversion across mass/molar LOINC concepts is performed.
 
-### 11. Evaluation protocol
+### 11. Longitudinal features and dataset interchange
+
+The current catalog yields 17 raw measurements and 23 derived attributes (17 interval positions and 6 ratios/differences). The separate longitudinal engine adds 85 fixed-schema attributes (latest, previous, delta, elapsed days and delta/day per measurement). It excludes observations collected or made available after the index timestamp; mixed-patient histories and ambiguous equal-time observations are rejected. Comparability of assay methods must be established by the caller. No longitudinal endpoint model is trained yet.
+
+The streaming JSONL adapter accepts synthetic identifiers only and rejects unknown fields. See [dataset contract](docs/dataset-contract.md). It does not import MIMIC, NHANES or other restricted sources yet.
+
+### 12. Evaluation protocol
 
 One synthetic index panel per patient; independent training, calibration and test sets. Models are fitted only on training groups. Calibration is fitted only on calibration groups. Raw and engineered feature configurations use identical splits. Report average precision, ROC-AUC and Brier score, with cohort sizes and prevalence. This is a demonstration, not a formal clinical validation or statistical superiority test. No tuning on test results.
 
-### 12. Repository layout
+Grouped evaluation also uses outer StratifiedGroupKFold and a separate inner calibration partition. It reports each fold and the mean and descriptive fold SD, not confidence intervals. No hyperparameter tuning is performed. The grouped experiment uses cross-sectional artificial panels, not longitudinal features.
+
+### 13. Repository layout
 
 ```text
 src/biomarker_modeling/
@@ -123,25 +146,33 @@ src/biomarker_modeling/
   panel.py              # panel validation and feature construction
   panel_benchmark.py    # integrated synthetic benchmark
   benchmark.py          # original baseline smoke test
+  longitudinal.py       # as-of-index temporal features
+  dataset_adapter.py    # synthetic JSONL reader
+  model_registry.py     # optional CPU boosting backends
+  grouped_evaluation.py # grouped CV + independent calibration
 tests/                  # unit and integration tests
 docs/                   # scientific protocol and governance
 .github/workflows/      # automated testing
 CITATION.cff            # academic citation metadata
 ```
 
-### 13. Roadmap
+### 14. Roadmap
 
 - [x] Research package and CI
 - [x] Curated terminology and panel feature extraction
 - [x] Integrated synthetic benchmark with held-out calibration
 - [ ] Authorized dataset adapters and cohort specification
-- [ ] Longitudinal features and external validation
-- [ ] Additional model families and SHAP evaluation
+- [x] As-of-index longitudinal feature construction
+- [x] Synthetic JSONL interchange adapter
+- [x] Grouped cross-validation with inner calibration
+- [x] Optional CatBoost, XGBoost and LightGBM
+- [ ] Longitudinal model experiments and external validation
+- [ ] SHAP evaluation and additional model families
 - [ ] Document extraction with verified provenance
 - [ ] Clinical safety and evidence modules
 - [ ] Research API, deployment controls and prospective evaluation
 
-### 14. References and citation
+### 15. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/

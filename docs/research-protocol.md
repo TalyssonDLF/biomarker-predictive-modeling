@@ -6,6 +6,9 @@ Retrospective methodological research, initially structured laboratory observati
 ## Current experiment (v0.2.0)
 The integrated benchmark generates one artificial index panel per patient, with arbitrary latent-factor outcomes and randomly missing measurements. Reference bounds are simulation constants, not clinical thresholds. Compare logistic regression and histogram gradient boosting using raw versus engineered features on the same split. Fit logistic recalibration on log-odds from an independent calibration partition. Report test average precision, ROC-AUC and Brier score before and after calibration. This does not demonstrate clinical efficacy or a statistically significant benefit of feature engineering. Keep the original benchmark as a smoke test.
 
+## v0.3.0 extension
+The cross-sectional synthetic benchmark now covers 17 measurements and 40 attributes. An outer StratifiedGroupKFold evaluation reserves independent inner calibration groups and reports fold-level metrics and descriptive fold SD. Optional CatBoost, XGBoost and LightGBM use fixed hyperparameters on CPU. A separate temporal feature engine excludes results collected or released after the index timestamp; longitudinal modeling remains future work. Synthetic JSONL interchange is not an authorized cohort adapter.
+
 ## Evaluation plan for real data
 - Establish statistical and guideline-based comparators; add gradient boosting and other candidates only when justified.
 - Define cohort and assess data quality, missingness, selection bias, label validity and temporal leakage.
@@ -17,7 +20,7 @@ The integrated benchmark generates one artificial index panel per patient, with 
 - Perform prospective silent validation and obtain relevant approvals before clinical deployment.
 
 ## Limitations
-Only seven explicitly coded measurements are supported. Panel co-collection is a caller contract; timing, specimen identity and analytical method are not independently verified. No actual patient data, medical endpoints, hyperparameter search, external validation, uncertainty intervals, SHAP, or clinical thresholds are implemented. No production service. Synthetic identifier prefixes are a developer guardrail, not an anonymization mechanism.
+Seventeen explicitly coded measurements are supported. Panel co-collection is a caller contract; timing, specimen identity and analytical method are not independently verified. No actual patient data, medical endpoints, hyperparameter search, external validation, uncertainty intervals, SHAP, or clinical thresholds are implemented. No production service. Synthetic identifier prefixes are a developer guardrail, not an anonymization mechanism.
 
 ## References
 - Collins et al. TRIPOD+AI. BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
