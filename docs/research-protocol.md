@@ -29,3 +29,6 @@ Seventeen explicitly coded measurements are supported. Panel co-collection is a 
 
 ## v0.4.0 extension
 A separate artificial trajectory cohort has one index per synthetic patient, with a prior panel and arbitrary outcome correlated with a simulated latent change. Compare cross-sectional and combined longitudinal features on the same independent training, calibration and test groups. Report ROC, precision-recall, calibration curves and Brier score; optionally compute held-out aggregate native XGBoost TreeSHAP contributions in raw log-odds and verify additivity. This designed simulation cannot demonstrate clinical utility, real-world temporal generalization or causal explanation. No external data or clinical endpoint is used.
+
+## v0.5.0 institutional demonstration
+A local read-only dashboard exposes the previously defined artificial experiments and six separate fictional trajectories with no disease labels. Demonstration cases are not the benchmark test cohort. The application exposes no individual risk prediction, clinical advice or data-upload endpoint. The benchmark is fixed at startup. Presentation to stakeholders is for research collaboration, not a claim of efficacy or readiness for assisted care.

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[dev,boosting]"
+      - run: python -m pip install -e ".[dev,boosting,demo]"
       - run: python -m pytest
       - run: python -m biomarker_modeling.benchmark
       - run: python -m biomarker_modeling.panel_benchmark

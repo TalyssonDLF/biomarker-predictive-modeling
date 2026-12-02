@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biomarker Predictive Modeling | Research Platform</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ir para o conteúdo</a>
+  <aside class="sidebar">
+    <div class="brand"><span class="mark" aria-hidden="true">B</span><div><strong>Biomarker</strong><small>Predictive Modeling</small></div></div>
+    <p class="nav-label">PLATAFORMA DE PESQUISA</p>
+    <nav aria-label="Navegação">
+      <button class="nav active" data-view="overview" aria-current="page">Visão geral</button>
+      <button class="nav" data-view="cases">Biomarcadores e histórico</button>
+      <button class="nav" data-view="models">Modelos e evidências</button>
+      <button class="nav" data-view="method">Metodologia</button>
+    </nav>
+    <div class="sidebar-footer"><span class="dot"></span> Ambiente experimental<br><small id="version">v0.5.0</small></div>
+  </aside>
+  <main id="main">
+    <header class="top"><span>Inteligência laboratorial / Pesquisa</span><span class="tag">DADOS SINTÉTICOS</span></header>
+    <div class="notice" role="note"><strong>Exclusivamente para pesquisa.</strong> Não utilizar para diagnóstico, triagem, tratamento ou decisões assistenciais. Todos os casos, desfechos e métricas são artificiais.</div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="overview" class="view">
+      <div class="heading"><p class="eyebrow">VISÃO INSTITUCIONAL</p><h1>Inteligência laboratorial explicável</h1><p>Uma infraestrutura experimental para investigar padrões em biomarcadores, tendências temporais e modelos preditivos com avaliação reproduzível.</p></div>
+      <div id="kpis" class="kpis"></div>
+      <div class="split">
+        <article class="card"><h2>Pipeline de pesquisa</h2><div class="pipeline">
+          <div><b>01</b><span>Observações estruturadas<small>Dados artificiais e proveniência</small></span></div>
+          <div><b>02</b><span>Normalização LOINC / UCUM<small>Catálogo limitado e validação determinística</small></span></div>
+          <div><b>03</b><span>Engenharia de atributos<small>Resultados atuais e variações históricas</small></span></div>
+          <div><b>04</b><span>Modelos e calibração<small>Treino, calibração e teste independentes</small></span></div>
+          <div><b>05</b><span>Avaliação e explicabilidade<small>Curvas, métricas e TreeSHAP</small></span></div>
+        </div></article>
+        <article class="card"><h2>Explore a demonstração</h2><p>Veja como os exames fictícios são padronizados e convertidos em atributos de pesquisa.</p><button class="primary" data-go="cases">Explorar casos sintéticos</button><hr><p>Compare modelos com e sem informações longitudinais em um experimento separado.</p><button class="secondary" data-go="models">Consultar avaliação dos modelos</button><hr><h3>Próximos passos institucionais</h3><p>Definir um objetivo clínico com especialistas, obter acesso autorizado a dados, validar externamente e avaliar requisitos éticos e regulatórios.</p></article>
+      </div>
+    </section>
+    <section id="cases" class="view" hidden>
+      <div class="heading"><p class="eyebrow">EXPLORAÇÃO DE DADOS</p><h1>Biomarcadores e histórico</h1><p>Casos artificiais independentes do benchmark. As faixas exibidas são constantes de simulação, não limites clínicos.</p></div>
+      <div class="controls"><label>Caso sintético<select id="case-select"></select></label><label>Biomarcador para gráfico<select id="marker-select"></select></label></div>
+      <div class="split"><article class="card"><h2 id="trend-title">Histórico</h2><div id="trend-chart" class="chart"></div><p id="trend-note" class="muted"></p></article><article class="card"><h2>Variação temporal</h2><div id="temporal" class="stats"></div><p class="muted">Última e penúltima observações disponíveis na data de referência.</p></article></div>
+      <article class="card"><h2>Último painel padronizado</h2><p id="case-meta" class="muted"></p><div class="table-wrap"><table><thead><tr><th>Biomarcador</th><th>LOINC</th><th>Original</th><th>Normalizado</th><th>Intervalo simulado</th></tr></thead><tbody id="measurements"></tbody></table></div></article>
+      <article class="card"><h2>Atributos derivados</h2><p class="muted">Características matemáticas para pesquisa, sem interpretação diagnóstica.</p><div id="derived" class="stats"></div></article>
+    </section>
+    <section id="models" class="view" hidden>
+      <div class="heading"><p class="eyebrow">AVALIAÇÃO EXPERIMENTAL</p><h1>Modelos e explicabilidade</h1><p>Experimento artificial com desfecho matemático, sem rótulos de doenças. Os valores abaixo não representam acurácia clínica.</p></div>
+      <div id="partition" class="kpis"></div>
+      <article class="card"><h2>Comparação no conjunto de teste</h2><p class="muted">Métricas após calibração independente. Brier menor é melhor; ROC-AUC e average precision maiores indicam melhor discriminação no cenário artificial.</p><div class="table-wrap"><table><thead><tr><th>Modelo / atributos</th><th>ROC-AUC</th><th>Average precision</th><th>Brier</th></tr></thead><tbody id="model-table"></tbody></table></div></article>
+      <div class="controls"><label>Configuração experimental<select id="model-select"></select></label></div>
+      <div id="curves" class="curves"></div>
+      <article class="card"><h2>Contribuições TreeSHAP</h2><p class="muted">Média absoluta das contribuições na margem log-odds não calibrada. Não indica causalidade clínica.</p><div id="shap"></div></article>
+      <div class="actions"><a class="primary" href="/api/experiment/report" download>Baixar relatório HTML</a><a class="secondary" href="/api/experiment" target="_blank" rel="noopener">Consultar JSON</a></div>
+    </section>
+    <section id="method" class="view" hidden>
+      <div class="heading"><p class="eyebrow">GOVERNANÇA E CIÊNCIA</p><h1>Metodologia de pesquisa</h1><p>Separação explícita entre engenharia de dados, inferência estatística e eventual aplicação clínica.</p></div>
+      <div class="split"><article class="card"><h2>Integridade experimental</h2><ul><li>Separação por paciente entre treino, calibração e teste.</li><li>Resultados futuros excluídos de atributos temporais.</li><li>Comparação pareada de atributos transversais e longitudinais.</li><li>Probabilidades calibradas em conjunto independente.</li><li>TreeSHAP com verificação de aditividade para XGBoost.</li></ul></article><article class="card"><h2>Limitações e condições para pesquisa clínica</h2><ul><li>Sem dados de pacientes ou desfechos de doenças.</li><li>Sem comprovação de desempenho assistencial.</li><li>Definição de coorte e objetivo com especialistas.</li><li>Autorização de dados, ética, LGPD e análise regulatória.</li><li>Validação externa e prospectiva antes de qualquer uso real.</li></ul></article></div>
+      <article class="card"><h2>Documentação técnica</h2><p>A API é somente leitura. Não recebe arquivos nem dados pessoais, não produz diagnósticos individuais e não está preparada para exposição pública.</p><div class="actions"><a class="secondary" href="/docs" target="_blank" rel="noopener">OpenAPI / Swagger</a><a class="secondary" href="https://github.com/TalyssonDLF/biomarker-predictive-modeling" target="_blank" rel="noopener">Repositório científico</a></div></article>
+    </section>
+    <footer>Biomarker Predictive Modeling · Protótipo científico · Uso local e demonstrativo</footer>
+  </main>
+</body>
+</html>

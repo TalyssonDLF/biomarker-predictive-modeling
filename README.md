@@ -2,7 +2,7 @@
 
 **An experimental framework for explainable, laboratory-based clinical prediction research.**
 
-Version 0.4.0 | Research software | Python 3.11+
+Version 0.5.0 | Research software | Python 3.11+
 
 > **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. All included experiments use artificial data and artificial outcomes.
 
@@ -51,7 +51,7 @@ flowchart LR
     B --> I[Reject invalid inputs]
 ```
 
-The current implementation is a modular Python research library, not a deployed clinical service. OCR, production APIs, RAG, SHAP, multi-tenant infrastructure and clinical safety rules are future modules.
+The implementation includes a modular research library, aggregate TreeSHAP explanations and a local read-only FastAPI demonstration. OCR, production APIs, RAG, multi-tenant infrastructure and clinical safety rules remain future work.
 
 ### 7. Installation
 
@@ -110,7 +110,6 @@ Duplicate analytes, unsupported code/unit combinations and invalid quantities ar
 | 751-8 | Neutrophils, automated absolute count | 10*3/uL |
 | 731-0 | Lymphocytes, automated absolute count | 10*3/uL |
 | 777-3 | Platelets, automated absolute count | 10*3/uL |
-
 | 2160-0 | creatinine | mg/dL |
 | 3094-0 | bun | mg/dL |
 | 2951-2 | sodium | mmol/L |
@@ -153,6 +152,9 @@ src/biomarker_modeling/
   longitudinal_benchmark.py # artificial trajectory experiment
   explainability.py     # native XGBoost TreeSHAP
   reporting.py          # aggregate HTML/JSON reports
+  demo_data.py          # six independent artificial cases
+  demo_api.py           # read-only FastAPI demo
+  web/                  # responsive Portuguese dashboard
 tests/                  # unit and integration tests
 docs/                   # scientific protocol and governance
 .github/workflows/      # automated testing
@@ -176,7 +178,8 @@ CITATION.cff            # academic citation metadata
 - [ ] Additional explanation validation and model families
 - [ ] Document extraction with verified provenance
 - [ ] Clinical safety and evidence modules
-- [ ] Research API, deployment controls and prospective evaluation
+- [x] Local read-only research API and institutional demonstration
+- [ ] Production deployment controls and prospective evaluation
 
 ### 15. Scientific reports and explainability
 
@@ -190,7 +193,40 @@ python -m biomarker_modeling.reporting --extended --patients 1000
 
 Outputs: `artifacts/research-report/report.html` and `report.json`. The report includes ROC, precision–recall and calibration curves, raw/calibrated metrics and optional mean absolute TreeSHAP contributions from held-out artificial panels. TreeSHAP values explain uncalibrated model log-odds, not clinical causality or calibrated probabilities; additivity is checked. The artificial endpoint is deliberately generated from latent simulated trajectories. Any apparent longitudinal improvement is not clinical evidence. The cross-sectional grouped experiment remains separate.
 
-### 16. References and citation
+### 16. Institutional demonstration (v0.5.0)
+
+The Portuguese dashboard demonstrates the actual research pipeline without accepting patient data. It includes six independently generated fictional cases, normalized observations and their provenance, four historical panels per case, derived and longitudinal features, and an aggregate synthetic benchmark of 500 artificial subjects. The benchmark compares two feature schemas with logistic regression, histogram gradient boosting and XGBoost; the model registry additionally supports CatBoost and LightGBM in separate grouped experiments. The dashboard displays actual computed curves, calibrated metrics and XGBoost TreeSHAP summaries. It never produces individual disease predictions.
+
+#### Run locally
+
+```sh
+python -m pip install -e ".[dev,demo]"
+python -m uvicorn biomarker_modeling.demo_api:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/ for the dashboard or http://127.0.0.1:8000/docs for the OpenAPI interface. A fixed benchmark is computed once during application startup; subsequent requests read the in-memory result. No external APIs or database are needed.
+
+#### Docker
+
+```sh
+docker build -t biomarker-research-demo .
+docker run --rm -p 127.0.0.1:8000:8000 biomarker-research-demo
+```
+
+#### API endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /api/health | Readiness and version |
+| GET | /api/overview | Feature and experiment metadata |
+| GET | /api/cases | List fictional cases |
+| GET | /api/cases/{case_id} | Normalized history and features |
+| GET | /api/experiment | Aggregate metrics, curves and explanations |
+| GET | /api/experiment/report | Download HTML research report |
+
+The API is local and read-only: no patient data ingestion, persistence, user accounts, authentication, or production inference. The dashboard and API share the same origin. Do not expose this prototype publicly. See [institutional demo guide](docs/institutional-demo.md).
+
+### 17. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
