@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this research software, please cite the repository and exact commit."
 title: "Biomarker Predictive Modeling"
 type: software
-version: "0.1.0"
+version: "0.2.0"
 authors:
   - name: "Biomarker Predictive Modeling contributors"
 repository-code: "https://github.com/TalyssonDLF/biomarker-predictive-modeling"

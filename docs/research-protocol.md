@@ -3,7 +3,10 @@
 ## Intended scope
 Retrospective methodological research, initially structured laboratory observations and a synthetic endpoint. No patient-level clinical use. The first real endpoint, population, index time, prediction horizon, label ascertainment, and exclusions must be prespecified with clinical collaborators before training.
 
-## Evaluation plan
+## Current experiment (v0.2.0)
+The integrated benchmark generates one artificial index panel per patient, with arbitrary latent-factor outcomes and randomly missing measurements. Reference bounds are simulation constants, not clinical thresholds. Compare logistic regression and histogram gradient boosting using raw versus engineered features on the same split. Fit logistic recalibration on log-odds from an independent calibration partition. Report test average precision, ROC-AUC and Brier score before and after calibration. This does not demonstrate clinical efficacy or a statistically significant benefit of feature engineering. Keep the original benchmark as a smoke test.
+
+## Evaluation plan for real data
 - Establish statistical and guideline-based comparators; add gradient boosting and other candidates only when justified.
 - Define cohort and assess data quality, missingness, selection bias, label validity and temporal leakage.
 - Partition by patient and by time; use institution-disjoint external validation.
@@ -13,8 +16,8 @@ Retrospective methodological research, initially structured laboratory observati
 - Report according to TRIPOD+AI. No model is clinically validated by synthetic data.
 - Perform prospective silent validation and obtain relevant approvals before clinical deployment.
 
-## Known limitations of v0.1.0
-The synthetic benchmark is a smoke test, not a proxy for disease prevalence or clinical performance. It uses one held-out patient-disjoint split; no hyperparameter search, calibration fitting, confidence intervals, SHAP, or external validation is implemented. Only two explicitly coded mass-concentration measurements are supported. The research package is not a production service.
+## Limitations
+Only seven explicitly coded measurements are supported. Panel co-collection is a caller contract; timing, specimen identity and analytical method are not independently verified. No actual patient data, medical endpoints, hyperparameter search, external validation, uncertainty intervals, SHAP, or clinical thresholds are implemented. No production service. Synthetic identifier prefixes are a developer guardrail, not an anonymization mechanism.
 
 ## References
 - Collins et al. TRIPOD+AI. BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378

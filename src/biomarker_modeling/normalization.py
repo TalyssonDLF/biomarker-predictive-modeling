@@ -1,16 +1,18 @@
-"""Fail-closed demonstration catalog, not a complete LOINC/UCUM implementation.
-
-Only mass-concentration units for explicitly supported LOINC codes are accepted.
-No inferred specimen, timing, molecular conversion or clinical thresholds.
-"""
+"""Fail-closed demonstration catalog; not complete LOINC/UCUM support."""
+from math import isfinite
 from .observations import Observation, NormalizedObservation
 
-CATALOG_VERSION = "0.1.0"
-# https://loinc.org/2345-7/ (serum/plasma glucose, mass concentration)
-# https://loinc.org/718-7/ (blood hemoglobin, mass concentration)
+CATALOG_VERSION = "0.2.0"
+# Each entry refers to the exact measurement concept at https://loinc.org/<code>/.
+# UCUM numerical scale changes only; do not convert mass to molar concepts.
 _CATALOG = {
     "2345-7": ("mg/dL", {"mg/dL": 1.0, "g/L": 100.0}),
     "718-7": ("g/dL", {"g/dL": 1.0, "g/L": 0.1}),
+    "787-2": ("fL", {"fL": 1.0}),
+    "789-8": ("10*6/uL", {"10*6/uL": 1.0, "10*12/L": 1.0}),
+    "751-8": ("10*3/uL", {"10*3/uL": 1.0, "10*9/L": 1.0}),
+    "731-0": ("10*3/uL", {"10*3/uL": 1.0, "10*9/L": 1.0}),
+    "777-3": ("10*3/uL", {"10*3/uL": 1.0, "10*9/L": 1.0}),
 }
 
 
@@ -26,7 +28,6 @@ def normalize(observation: Observation) -> NormalizedObservation:
         if value is None:
             return None
         result = value * factor
-        from math import isfinite
         if not isfinite(result):
             raise ValueError("Conversion overflow")
         return result
