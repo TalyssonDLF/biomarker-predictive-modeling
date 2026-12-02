@@ -138,6 +138,29 @@ def split_grouped(frame,external=False):
     return parts
 
 
+class FoldSafeEstimator:
+    """Discard uninformative columns using only this estimator's training rows."""
+    def __init__(self, estimator):
+        self.estimator=estimator
+
+    def fit(self,x,y):
+        a=np.asarray(x,dtype=float)
+        a=np.where(np.isfinite(a),a,np.nan)
+        self.keep_=np.array([np.unique(col[np.isfinite(col)]).size>=2 for col in a.T],dtype=bool)
+        # Exclude constant or all-missing columns, including rare measurements.
+        if not self.keep_.any():
+            raise ValueError("No varying observed training predictors")
+        self.estimator.fit(a[:,self.keep_],y)
+        return self
+
+    def predict_proba(self,x):
+        a=np.asarray(x,dtype=float)
+        if a.ndim!=2 or a.shape[1]!=len(self.keep_):
+            raise ValueError("Feature schema mismatch")
+        a=np.where(np.isfinite(a),a,np.nan)
+        return self.estimator.predict_proba(a[:,self.keep_])
+
+
 def evaluate(parts,test,names,extended=True):
     train,cal,th,conf=parts
     groups=[set(p.group) for p in (*parts,test)]
@@ -148,7 +171,7 @@ def evaluate(parts,test,names,extended=True):
     families=BASE_MODELS if extended else ("logistic_regression","hist_gradient_boosting")
     models={};oof=[]
     for k in families:
-        builder=lambda k=k:factory(k,1)
+        builder=lambda k=k:FoldSafeEstimator(factory(k,1))
         oof.append(crossfit(builder,x(train),y,folds))
         m=builder();m.fit(x(train),y);models[k]=m
     w=convex_weights(np.column_stack(oof),y,np.ones(len(y)))
@@ -165,7 +188,7 @@ def evaluate(parts,test,names,extended=True):
                 "conformal":conformal_summary(test.label.to_numpy(),p,q),"thresholds":cut}
     return {"n_fit":len(train),"n_calibration":len(cal),"n_threshold":len(th),"n_conformal":len(conf),
             "n_test":len(test),"test_positive":int(test.label.sum()),"test_groups":int(test.group.nunique()),
-            "always_negative_accuracy":float(1-test.label.mean()),"features":list(names),"ensemble_weights":dict(zip(families,map(float,w))),"models":out}
+            "always_negative_accuracy":float(1-test.label.mean()),"features":list(names),"ensemble_weights":dict(zip(families,map(float,w))),"final_fit_features":{k:[name for name,keep in zip(names,m.keep_) if keep] for k,m in models.items()},"models":out}
 
 
 def icu_benchmark(cache):

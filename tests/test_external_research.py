@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 pd=pytest.importorskip("pandas")
 pytest.importorskip("optuna")
-from biomarker_modeling.external_research import summarize_icu,split_grouped,evaluate,prepare_uci,UCI_BASE,UCI_EXTRA
+from biomarker_modeling.external_research import summarize_icu,split_grouped,evaluate,prepare_uci,UCI_BASE,UCI_EXTRA,FoldSafeEstimator
 
 
 def test_landmark_and_no_outcome_features():
@@ -35,3 +35,25 @@ def test_group_split_and_evaluation():
     assert "weighted_stacking" in result["models"]
     with pytest.raises(ValueError,match="leakage"):
         evaluate(parts,parts[0],("x",),extended=False)
+
+
+def test_fold_safe_empty_and_constant_columns():
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    x=np.column_stack([np.arange(80,dtype=float),np.full(80,np.nan),np.ones(80)])
+    y=np.arange(80)%2
+    model=FoldSafeEstimator(HistGradientBoostingClassifier(max_iter=5)).fit(x,y)
+    assert model.keep_.tolist()==[True,False,False]
+    test=x[:5].copy()
+    test[:,1]=1000 # a test-only measurement must not change the fitted feature mask
+    assert np.allclose(model.predict_proba(test),model.predict_proba(x[:5]))
+    with pytest.raises(ValueError,match="No varying"):
+        FoldSafeEstimator(HistGradientBoostingClassifier()).fit(x[:,1:],y)
+
+
+def test_grouped_evaluation_with_sparse_columns():
+    rng=np.random.default_rng(42)
+    f=pd.DataFrame({"group":np.repeat(np.arange(200),2),"label":rng.binomial(1,.3,400),"x":rng.normal(size=400),"empty":np.nan,"constant":1.})
+    *parts,test=split_grouped(f)
+    result=evaluate(parts,test,("x","empty","constant"),extended=False)
+    assert result["final_fit_features"]["hist_gradient_boosting"]==["x"]
+    assert result["final_fit_features"]["logistic_regression"]==["x"]

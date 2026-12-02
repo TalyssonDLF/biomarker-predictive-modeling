@@ -16,3 +16,6 @@ Fixed logistic, HGB, CatBoost, XGBoost, LightGBM, Extra Trees, soft vote and con
 - [MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/): 100 patients, ODbL; useful for adapter integration only, not robust validation.
 - [MIMIC-IV](https://physionet.org/content/mimiciv/3.1/): credentialing, required training, signed DUA; do not upload restricted data into public CI. [eICU](https://physionet.org/content/eicu-crd/2.0/): credentialed access. No authorization assumed.
 - [UK Biobank](https://www.ukbiobank.ac.uk/use-our-data/apply-for-access/): application and institutional agreement required; current access status must be checked.
+
+## Initial execution and correction
+The first readmission job completed successfully; the ICU job failed in HGB binning with an empty/degenerate feature error after all-missing imputation warnings. Corrected by filtering columns with fewer than two distinct finite observed values separately in each estimator's fit, including each OOF fold; validation and test never influence the mask. Report final-fit feature lists. Added regression tests. Original run produced no ICU aggregate metrics. See README for verified readmission results. Corrected execution pending.

@@ -515,7 +515,13 @@ python -m biomarker_modeling.external_research --dataset readmission
 
 [External research workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/external-research-v5.yml). CDC linked mortality, MIMIC-IV demo and credentialed clinical databases remain separate planned integrations.
 
-### 31. References and citation
+### 31. V5a first execution and sparse-feature correction
+
+[Initial workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46939149340): readmission succeeded; ICU failed during Histogram Gradient Boosting binning after warnings about all-missing features. Both jobs passed three original tests. The ICU run produced no completed aggregate report; do not infer its performance. Added per-estimator, per-fold training-only removal of columns with fewer than two distinct finite observations, including all-missing columns; final fit feature lists reported. Regression tests cover empty/constant columns and grouped evaluation. The corrected workflow is pending verification.
+
+[Verified UCI readmission report](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46939149340/artifacts/15639475365): 49,247 fit encounters, 19,703 test encounters, 2,256 positive test outcomes (11.45%). Same test cohort, patient-disjoint splits. Best baseline ROC-AUC 62.83% (CatBoost); discharge-feature CatBoost 63.67% (+0.84 percentage points); maximum balanced accuracy 59.42% (XGBoost). Always-negative accuracy 88.55% with zero sensitivity. Modest discrimination, no clinical utility claim. These are original execution metrics; corrected rerun may differ. No comparison with NHANES diabetes-history AUC as the outcomes differ.
+
+### 32. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
