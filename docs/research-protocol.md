@@ -32,3 +32,6 @@ A separate artificial trajectory cohort has one index per synthetic patient, wit
 
 ## v0.5.0 institutional demonstration
 A local read-only dashboard exposes the previously defined artificial experiments and six separate fictional trajectories with no disease labels. Demonstration cases are not the benchmark test cohort. The application exposes no individual risk prediction, clinical advice or data-upload endpoint. The benchmark is fixed at startup. Presentation to stakeholders is for research collaboration, not a claim of efficacy or readiness for assisted care.
+
+## v0.6.0 extension
+Controlled synthetic PDFs exercise embedded text and local Tesseract OCR, with source hashes, row coordinates, strict parsing and exact verification against artificial fixture truth. Any ambiguous or mismatched row blocks normalization. No heterogeneous documents, clinical accuracy claims, external file ingestion or audited clinical review are supported.

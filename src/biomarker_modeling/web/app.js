@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const fmt = (value, digits=3) => value === null || value === undefined ? "—" :
   Number(value).toLocaleString("pt-BR", {maximumFractionDigits:digits});
 const labels = {};
-let currentCase, experiment, caseRequest = 0;
+let currentCase, experiment, caseRequest = 0, documentRequest = 0;
 function node(tag, text, className) {
   const element = document.createElement(tag);
   if (text !== undefined) element.textContent = text;
@@ -25,6 +25,7 @@ function show(view) {
     if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
   });
   window.scrollTo({top:0});
+  if(view==="documents")loadDocument();
 }
 function kpi(parent,label,value) {
   const box=add(parent,"div",undefined,"kpi");
@@ -116,6 +117,42 @@ function renderModel(){
   });
   add(shap,"p","Observações explicadas: "+m.tree_shap.n_explained+" · Resíduo máximo de aditividade: "+fmt(m.tree_shap.max_additivity_residual,8),"muted");
 }
+async function loadDocument(){
+  const request=++documentRequest, kind=$("document-select").value;
+  $("document-review").disabled=true;$("document-normalized").hidden=true;
+  $("document-status").textContent="Carregando extração…";
+  $("document-hash").textContent="";
+  $("document-rows").replaceChildren();$("document-issues").replaceChildren();
+  $("document-download").href="/api/documents/"+encodeURIComponent(kind)+"/pdf";
+  try{
+    const data=await api("/api/documents/"+encodeURIComponent(kind)+"/inspection");
+    if(request!==documentRequest)return;
+    $("document-status").textContent=(data.method==="embedded_text"?"Texto incorporado":"OCR Tesseract local")+" · "+(data.verified?"Conferência exata com fonte sintética":"Extração bloqueada: revisar inconsistências");
+    $("document-hash").textContent="SHA-256: "+data.sha256;
+    data.rows.forEach(r=>row($("document-rows"),[r.row,r.text||"Ausente",
+      r.page+" / "+(r.bbox?r.bbox.map(v=>fmt(v,1)).join(", "):"—"),
+      r.ocr_confidence===null?"—":fmt(r.ocr_confidence,1)+"/100",r.verified?"Conferido":"Não conferido"]));
+    data.issues.forEach(issue=>add($("document-issues"),"li",issue));
+    $("document-review").disabled=!data.verified;
+  }catch(e){if(request===documentRequest)$("document-status").textContent=e.message;}
+}
+async function showNormalizedDocument(){
+  const request=documentRequest, kind=$("document-select").value;
+  $("document-review").disabled=true;
+  try{
+    const data=await api("/api/documents/"+encodeURIComponent(kind)+"/normalized");
+    if(request!==documentRequest)return;
+    $("document-normalized-rows").replaceChildren();
+    data.observations.forEach(o=>row($("document-normalized-rows"),[
+      o.original.loinc,fmt(o.original.value)+" "+o.original.unit,
+      fmt(o.value)+" "+o.unit,fmt(o.reference_low)+" – "+fmt(o.reference_high)]));
+    $("document-feature-count").textContent=Object.values(data.features).filter(v=>v!==null).length+" de "+Object.keys(data.features).length+" atributos transversais disponíveis. Ausências preservadas.";
+    $("document-normalized").hidden=false;
+  }catch(e){if(request===documentRequest)$("document-status").textContent=e.message;}
+  finally{if(request===documentRequest)$("document-review").disabled=false;}
+}
+$("document-select").addEventListener("change",loadDocument);
+$("document-review").addEventListener("click",showNormalizedDocument);
 async function init(){
   try{
     error("Conectando ao ambiente de pesquisa…");

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from threadpoolctl import threadpool_limits
 
@@ -14,6 +14,7 @@ from .longitudinal import LONGITUDINAL_FEATURES
 from .model_registry import BASE_MODELS, OPTIONAL_MODELS
 from .longitudinal_benchmark import run
 from .reporting import render_html
+from .document_engine import FIXTURES, make_pdf, inspect_fixture, normalized_preview
 
 WEB = Path(__file__).parent / "web"
 
@@ -26,6 +27,10 @@ def create_app(*, n_patients: int = 500, extended: bool = True):
     @asynccontextmanager
     async def lifespan(app):
         app.state.cases = make_cases()
+        app.state.documents = {}
+        for kind in FIXTURES:
+            pdf = make_pdf(kind)
+            app.state.documents[kind] = (pdf, inspect_fixture(kind, pdf))
         with threadpool_limits(limits=1):
             app.state.report = run(seed=42, n_patients=n_patients, extended=extended)
         yield
@@ -90,6 +95,36 @@ def create_app(*, n_patients: int = 500, extended: bool = True):
         return HTMLResponse(render_html(app.state.report), headers={
             "Content-Disposition": 'attachment; filename="synthetic-research-report.html"'
         })
+
+    def document(kind):
+        if kind not in app.state.documents:
+            raise HTTPException(status_code=404, detail="Unknown synthetic document")
+        return app.state.documents[kind]
+
+    @app.get("/api/documents")
+    def documents():
+        return [{"id": kind, "method": inspection["method"], "verified": inspection["verified"]}
+                for kind, (_, inspection) in app.state.documents.items()]
+
+    @app.get("/api/documents/{kind}/pdf")
+    def document_pdf(kind: str):
+        pdf, _ = document(kind)
+        return Response(pdf, media_type="application/pdf", headers={
+            "Content-Disposition": f'attachment; filename="synthetic-{kind}.pdf"'
+        })
+
+    @app.get("/api/documents/{kind}/inspection")
+    def document_inspection(kind: str):
+        _, inspection = document(kind)
+        return inspection
+
+    @app.get("/api/documents/{kind}/normalized")
+    def document_normalized(kind: str):
+        _, inspection = document(kind)
+        try:
+            return normalized_preview(inspection)
+        except ValueError:
+            raise HTTPException(status_code=409, detail="Unverified synthetic extraction") from None
 
     app.mount("/assets", StaticFiles(directory=WEB), name="assets")
     return app

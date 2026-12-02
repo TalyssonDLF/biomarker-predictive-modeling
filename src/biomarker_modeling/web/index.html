@@ -15,10 +15,11 @@
     <nav aria-label="Navegação">
       <button class="nav active" data-view="overview" aria-current="page">Visão geral</button>
       <button class="nav" data-view="cases">Biomarcadores e histórico</button>
+      <button class="nav" data-view="documents">Laudos e extração</button>
       <button class="nav" data-view="models">Modelos e evidências</button>
       <button class="nav" data-view="method">Metodologia</button>
     </nav>
-    <div class="sidebar-footer"><span class="dot"></span> Ambiente experimental<br><small id="version">v0.5.0</small></div>
+    <div class="sidebar-footer"><span class="dot"></span> Ambiente experimental<br><small id="version">v0.6.0</small></div>
   </aside>
   <main id="main">
     <header class="top"><span>Inteligência laboratorial / Pesquisa</span><span class="tag">DADOS SINTÉTICOS</span></header>
@@ -44,6 +45,13 @@
       <div class="split"><article class="card"><h2 id="trend-title">Histórico</h2><div id="trend-chart" class="chart"></div><p id="trend-note" class="muted"></p></article><article class="card"><h2>Variação temporal</h2><div id="temporal" class="stats"></div><p class="muted">Última e penúltima observações disponíveis na data de referência.</p></article></div>
       <article class="card"><h2>Último painel padronizado</h2><p id="case-meta" class="muted"></p><div class="table-wrap"><table><thead><tr><th>Biomarcador</th><th>LOINC</th><th>Original</th><th>Normalizado</th><th>Intervalo simulado</th></tr></thead><tbody id="measurements"></tbody></table></div></article>
       <article class="card"><h2>Atributos derivados</h2><p class="muted">Características matemáticas para pesquisa, sem interpretação diagnóstica.</p><div id="derived" class="stats"></div></article>
+    </section>
+    <section id="documents" class="view" hidden>
+      <div class="heading"><p class="eyebrow">DOCUMENT INTELLIGENCE</p><h1>Laudos e extração</h1><p>Compare extração textual e OCR local em dois laudos gerados pelo sistema. Não é possível enviar arquivos externos.</p></div>
+      <div class="controls"><label>Laudo sintético<select id="document-select"><option value="text">PDF com texto selecionável</option><option value="scanned">PDF digitalizado (OCR)</option></select></label></div>
+      <div class="actions"><a id="document-download" class="secondary" href="/api/documents/text/pdf" download>Baixar PDF original</a><button class="primary" id="document-review" disabled>Revisado: exibir normalização</button></div>
+      <article class="card doc-card"><h2>Resultado da extração</h2><p id="document-status" role="status" class="muted"></p><p id="document-hash" class="muted hash"></p><div class="table-wrap"><table><thead><tr><th>Linha</th><th>Texto capturado</th><th>Página / coordenadas (pt)</th><th>Confiança OCR</th><th>Conferência da fonte</th></tr></thead><tbody id="document-rows"></tbody></table></div><ul id="document-issues"></ul><p class="muted">A conferência é feita contra os dados conhecidos do laudo fictício; não representa validação clínica. Confiança OCR não equivale a probabilidade de acerto.</p></article>
+      <article class="card" id="document-normalized" hidden><h2>Dados normalizados</h2><div class="table-wrap"><table><thead><tr><th>LOINC</th><th>Original</th><th>Normalizado</th><th>Intervalo artificial</th></tr></thead><tbody id="document-normalized-rows"></tbody></table></div><p id="document-feature-count" class="muted"></p></article>
     </section>
     <section id="models" class="view" hidden>
       <div class="heading"><p class="eyebrow">AVALIAÇÃO EXPERIMENTAL</p><h1>Modelos e explicabilidade</h1><p>Experimento artificial com desfecho matemático, sem rótulos de doenças. Os valores abaixo não representam acurácia clínica.</p></div>

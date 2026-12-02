@@ -54,7 +54,7 @@ section{background:white;border:1px solid #dbe3ec;padding:20px;margin:18px 0;bor
 h1,h2{letter-spacing:-.025em}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #dbe3ec}
 .plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}figure{margin:12px 0}svg{width:100%}
 .notice{border-left:4px solid #b45309;padding:12px;background:#fff5df}
-</style><h1>Biomarker Predictive Modeling</h1><p>Artificial trajectory experiment · v0.5.0</p>
+</style><h1>Biomarker Predictive Modeling</h1><p>Artificial trajectory experiment · v0.6.0</p>
 <p class="notice">Synthetic research only. No disease labels, clinical validation or patient-care use. Curve calibration is evaluated on a small artificial held-out set. SHAP explains model associations, not clinical causality.</p>''' + f"<p>Partitions: {partitions}; seed: {int(report['seed'])}; test prevalence: {report['test_prevalence']:.3f}</p>" + "".join(sections) + "</html>"
 
 

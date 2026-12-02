@@ -2,7 +2,7 @@
 
 **An experimental framework for explainable, laboratory-based clinical prediction research.**
 
-Version 0.5.0 | Research software | Python 3.11+
+Version 0.6.0 | Research software | Python 3.11+
 
 > **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. All included experiments use artificial data and artificial outcomes.
 
@@ -20,7 +20,7 @@ The intended contribution is a reproducible framework, not a claim of novel diag
 
 ### 3. Proposed methodology
 
-1. Accept structured quantitative laboratory observations; future document extraction will preserve source provenance.
+1. Accept structured quantitative laboratory observations; controlled synthetic PDF extraction preserves row-level source provenance.
 2. Validate terminology, measurement units and reference intervals against a versioned catalog.
 3. Construct fixed-schema features, preserving missingness and original measurements.
 4. Compare logistic regression and gradient boosting; assess raw versus engineered features. Optional CatBoost, XGBoost and LightGBM backends are available.
@@ -51,7 +51,7 @@ flowchart LR
     B --> I[Reject invalid inputs]
 ```
 
-The implementation includes a modular research library, aggregate TreeSHAP explanations and a local read-only FastAPI demonstration. OCR, production APIs, RAG, multi-tenant infrastructure and clinical safety rules remain future work.
+The implementation includes a modular research library, aggregate TreeSHAP explanations and a local read-only FastAPI demonstration. Controlled PDF and local OCR extraction are included; general document ingestion, production APIs, RAG, multi-tenant infrastructure and clinical safety rules remain future work.
 
 ### 7. Installation
 
@@ -154,6 +154,7 @@ src/biomarker_modeling/
   reporting.py          # aggregate HTML/JSON reports
   demo_data.py          # six independent artificial cases
   demo_api.py           # read-only FastAPI demo
+  document_engine.py    # controlled PDF extraction, OCR and verification
   web/                  # responsive Portuguese dashboard
 tests/                  # unit and integration tests
 docs/                   # scientific protocol and governance
@@ -176,7 +177,8 @@ CITATION.cff            # academic citation metadata
 - [x] Artificial longitudinal model experiment
 - [x] Standalone HTML and JSON research reports
 - [ ] Additional explanation validation and model families
-- [ ] Document extraction with verified provenance
+- [x] Controlled synthetic PDF extraction and local OCR with source provenance
+- [ ] General document ingestion, heterogeneous template evaluation and manual correction
 - [ ] Clinical safety and evidence modules
 - [x] Local read-only research API and institutional demonstration
 - [ ] Production deployment controls and prospective evaluation
@@ -193,7 +195,7 @@ python -m biomarker_modeling.reporting --extended --patients 1000
 
 Outputs: `artifacts/research-report/report.html` and `report.json`. The report includes ROC, precision–recall and calibration curves, raw/calibrated metrics and optional mean absolute TreeSHAP contributions from held-out artificial panels. TreeSHAP values explain uncalibrated model log-odds, not clinical causality or calibrated probabilities; additivity is checked. The artificial endpoint is deliberately generated from latent simulated trajectories. Any apparent longitudinal improvement is not clinical evidence. The cross-sectional grouped experiment remains separate.
 
-### 16. Institutional demonstration (v0.5.0)
+### 16. Institutional demonstration (v0.6.0)
 
 The Portuguese dashboard demonstrates the actual research pipeline without accepting patient data. It includes six independently generated fictional cases, normalized observations and their provenance, four historical panels per case, derived and longitudinal features, and an aggregate synthetic benchmark of 500 artificial subjects. The benchmark compares two feature schemas with logistic regression, histogram gradient boosting and XGBoost; the model registry additionally supports CatBoost and LightGBM in separate grouped experiments. The dashboard displays actual computed curves, calibrated metrics and XGBoost TreeSHAP summaries. It never produces individual disease predictions.
 
@@ -205,6 +207,8 @@ python -m uvicorn biomarker_modeling.demo_api:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000/ for the dashboard or http://127.0.0.1:8000/docs for the OpenAPI interface. A fixed benchmark is computed once during application startup; subsequent requests read the in-memory result. No external APIs or database are needed.
+
+For scanned PDF extraction, install the local Tesseract executable with English language data and ensure it is available on PATH. Without it, the scanned fixture is explicitly blocked; embedded text extraction remains available. Docker and CI include Tesseract.
 
 #### Docker
 
@@ -223,10 +227,20 @@ docker run --rm -p 127.0.0.1:8000:8000 biomarker-research-demo
 | GET | /api/cases/{case_id} | Normalized history and features |
 | GET | /api/experiment | Aggregate metrics, curves and explanations |
 | GET | /api/experiment/report | Download HTML research report |
+| GET | /api/documents | List controlled synthetic documents |
+| GET | /api/documents/{kind}/pdf | Download original synthetic PDF |
+| GET | /api/documents/{kind}/inspection | Parsed rows, source bounding boxes and verification |
+| GET | /api/documents/{kind}/normalized | Verified synthetic normalization; 409 if blocked |
 
 The API is local and read-only: no patient data ingestion, persistence, user accounts, authentication, or production inference. The dashboard and API share the same origin. Do not expose this prototype publicly. See [institutional demo guide](docs/institutional-demo.md).
 
-### 17. References and citation
+### 17. Document intelligence (v0.6.0)
+
+The dashboard includes a document module with two controlled fixtures: a text-based PDF and an image-only PDF. PyMuPDF extracts embedded text or renders a page for local Tesseract OCR. The deterministic parser accepts only a fixed five-field grammar and the curated code/unit combinations. Each row carries page number, PDF-point bounding box where available, captured text and OCR confidence when applicable. SHA-256 identifies the exact PDF bytes. Exact comparison against known fixture truth gates the normalization preview; missing, ambiguous or inconsistent rows block it. The UI offers a review acknowledgment before revealing the preview; it is not an audited clinical approval. No files can be uploaded, and no external model service is used.
+
+This is a controlled-template experiment, not general laboratory OCR validation. OCR errors are expected and never silently corrected. The document module does not train or infer disease predictions. See [document extraction protocol](docs/document-extraction.md).
+
+### 18. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/

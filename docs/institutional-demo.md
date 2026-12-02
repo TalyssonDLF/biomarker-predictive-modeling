@@ -8,9 +8,10 @@ Show a reproducible research pipeline for laboratory data processing and explain
 
 1. Open the dashboard at http://127.0.0.1:8000. Explain the research-only banner and the separation of data standardization, features, model evaluation and future clinical validation.
 2. Open Biomarcadores e histórico. Choose an artificial case and an analyte. Show four historical collections, normalized units and derived features. No real laboratory report is required or accepted.
-3. Open Modelos e evidências. Compare the transverse and longitudinal configurations on the artificial test cohort. Show ROC, precision–recall and calibration curves. Select XGBoost to view native TreeSHAP importance and its additivity residual.
-4. Download the report. Explain that all metrics are from an arbitrary simulated outcome and cannot support clinical claims.
-5. Open Metodologia. Request support for a prespecified clinical research question, clinical review, ethics and legal assessment, authorized data and independent validation.
+3. Open Laudos e extração. Download the artificial PDF, compare embedded text and local OCR, inspect source coordinates and review verification results. If OCR is blocked, explain the fail-closed behavior. Confirm the synthetic text fixture to display normalization.
+4. Open Modelos e evidências. Compare the transverse and longitudinal configurations on the artificial test cohort. Show ROC, precision–recall and calibration curves. Select XGBoost to view native TreeSHAP importance and its additivity residual.
+5. Download the report. Explain that all metrics are from an arbitrary simulated outcome and cannot support clinical claims.
+6. Open Metodologia. Request support for a prespecified clinical research question, clinical review, ethics and legal assessment, authorized data and independent validation.
 
 ## Before presenting
 

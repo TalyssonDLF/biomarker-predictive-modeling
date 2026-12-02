@@ -24,7 +24,7 @@ def test_dashboard_and_assets(client):
 
 def test_overview_and_case_contract(client):
     overview = client.get("/api/overview").json()
-    assert overview["version"] == "0.5.0"
+    assert overview["version"] == "0.6.0"
     assert overview["biomarkers"] == 17
     assert overview["cross_sectional_features"] + overview["longitudinal_features"] == 125
     cases = client.get("/api/cases").json()
@@ -50,3 +50,17 @@ def test_experiment_and_download(client):
     assert report.status_code == 200
     assert "attachment" in report.headers["content-disposition"]
     assert "Synthetic research only" in report.text
+
+
+def test_document_routes(client):
+    assert len(client.get("/api/documents").json()) == 2
+    pdf = client.get("/api/documents/text/pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    inspection = client.get("/api/documents/text/inspection").json()
+    assert inspection["verified"]
+    normalized = client.get("/api/documents/text/normalized").json()
+    assert normalized["features"]["hemoglobin"] == pytest.approx(13)
+    assert client.get("/api/documents/unknown/inspection").status_code == 404
+    assert client.post("/api/documents", files={"file": ("test.pdf", b"dummy")}).status_code == 405
+    scanned = client.get("/api/documents/scanned/inspection").json()
+    assert client.get("/api/documents/scanned/normalized").status_code == (200 if scanned["verified"] else 409)
