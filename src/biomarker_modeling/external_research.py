@@ -161,7 +161,7 @@ class FoldSafeEstimator:
         return self.estimator.predict_proba(a[:,self.keep_])
 
 
-def evaluate(parts,test,names,extended=True):
+def evaluate(parts,test,names,extended=True,bootstrap=0,additional_builders=None):
     train,cal,th,conf=parts
     groups=[set(p.group) for p in (*parts,test)]
     if any(groups[i]&groups[j] for i in range(len(groups)) for j in range(i)):raise ValueError("Group leakage")
@@ -170,25 +170,28 @@ def evaluate(parts,test,names,extended=True):
     folds=list(StratifiedGroupKFold(3,shuffle=True,random_state=42).split(train,y,train.group))
     families=BASE_MODELS if extended else ("logistic_regression","hist_gradient_boosting")
     models={};oof=[]
-    for k in families:
-        builder=lambda k=k:FoldSafeEstimator(factory(k,1))
+    builders={k:(lambda k=k:factory(k,1)) for k in families}
+    builders.update(additional_builders or {})
+    for k,create in builders.items():
+        builder=lambda create=create:FoldSafeEstimator(create())
         oof.append(crossfit(builder,x(train),y,folds))
         m=builder();m.fit(x(train),y);models[k]=m
     w=convex_weights(np.column_stack(oof),y,np.ones(len(y)))
     def predict(frame):
         a=np.column_stack([m.predict_proba(x(frame))[:,1] for m in models.values()])
         return {**{k:a[:,i] for i,k in enumerate(models)},"weighted_stacking":a@w,"soft_vote":a.mean(1)}
-    a,b,c=map(predict,(cal,th,conf));raw=predict(test);out={}
+    a,b,c=map(predict,(cal,th,conf));raw=predict(test);out={};probabilities={};cuts={}
     for k in a:
         fit=fit_calibrator(a[k],cal.label.to_numpy(),np.ones(len(cal)))
         cut=thresholds(th.label.to_numpy(),apply_calibrator(fit,b[k]),np.ones(len(th)))
         q=conformal_quantile(conf.label.to_numpy(),apply_calibrator(fit,c[k]))
         p=apply_calibrator(fit,raw[k])
+        probabilities[k]=p;cuts[k]=cut["balanced"]
         out[k]={"probability":metrics(test.label,p),"classification":{key:classification(test.label,p,v) for key,v in cut.items()},
                 "conformal":conformal_summary(test.label.to_numpy(),p,q),"thresholds":cut}
     return {"n_fit":len(train),"n_calibration":len(cal),"n_threshold":len(th),"n_conformal":len(conf),
             "n_test":len(test),"test_positive":int(test.label.sum()),"test_groups":int(test.group.nunique()),
-            "always_negative_accuracy":float(1-test.label.mean()),"features":list(names),"ensemble_weights":dict(zip(families,map(float,w))),"final_fit_features":{k:[name for name,keep in zip(names,m.keep_) if keep] for k,m in models.items()},"models":out}
+            "always_negative_accuracy":float(1-test.label.mean()),"features":list(names),"ensemble_weights":dict(zip(builders,map(float,w))),"bootstrap":group_bootstrap(test.label.to_numpy(),test.group.to_numpy(),probabilities,cuts,bootstrap) if bootstrap else None,"final_fit_features":{k:[name for name,keep in zip(names,m.keep_) if keep] for k,m in models.items()},"models":out}
 
 
 def icu_benchmark(cache):
@@ -239,3 +242,20 @@ def main():
 
 if __name__=="__main__":
     main()
+
+
+def group_bootstrap(y,groups,probs,cuts,repetitions=200,seed=42):
+    """Conditional percentile intervals, resample whole groups; no survey weighting."""
+    y=np.asarray(y);groups=np.asarray(groups)
+    ids,inv=np.unique(groups,return_inverse=True)
+    rng=np.random.default_rng(seed);samples={k:[] for k in probs}
+    for _ in range(repetitions):
+        w=np.bincount(rng.integers(0,len(ids),len(ids)),minlength=len(ids))[inv]
+        if any(w[y==c].sum()==0 for c in (0,1)):continue
+        for k,p in probs.items():
+            m=metrics(y,p,w);m.update(classification(y,p,cuts[k],w))
+            samples[k].append([m["roc_auc"],m["average_precision"],m["brier_score"],m["balanced_accuracy"]])
+    return {"unit":"recorded_group","requested":repetitions,"models":{k:{
+         name:[float(v) for v in np.quantile(np.asarray(s)[:,i],[.025,.975])]
+         for i,name in enumerate(("roc_auc","average_precision","brier_score","balanced_accuracy"))
+         } for k,s in samples.items() if len(s)>=max(20,repetitions//2)}}

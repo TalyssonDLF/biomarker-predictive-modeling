@@ -1,0 +1,52 @@
+name: V5b temporal and survival research
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/temporal_icu.py"
+      - "src/biomarker_modeling/advanced_readmission.py"
+      - "src/biomarker_modeling/linked_mortality.py"
+      - "tests/test_v5b.py"
+      - ".github/workflows/v5b-research.yml"
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [icu24, icu48, readmission, mortality]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: matrix.experiment != 'mortality'
+        run: python -m pip install "torch>=2.5,<3" --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[research,boosting,advanced,dev,survival]"
+      - if: matrix.experiment == 'readmission'
+        run: python -m pip install -e ".[tabm]"
+      - run: python -m pytest tests/test_external_research.py tests/test_v5b.py
+      - if: matrix.experiment == 'icu24'
+        run: python -m biomarker_modeling.temporal_icu --hours 24 --output artifacts/v5b/report.json
+      - if: matrix.experiment == 'icu48'
+        run: python -m biomarker_modeling.temporal_icu --hours 48 --output artifacts/v5b/report.json
+      - if: matrix.experiment == 'readmission'
+        run: python -m biomarker_modeling.advanced_readmission --tabm --output artifacts/v5b/report.json
+      - if: matrix.experiment == 'mortality'
+        run: python -m biomarker_modeling.linked_mortality --output artifacts/v5b/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5b-${{ matrix.experiment }}-aggregate
+          path: artifacts/v5b/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/external data/nhanes
