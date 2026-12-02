@@ -4,7 +4,7 @@
 
 Version 0.6.0 | Research software | Python 3.11+
 
-> **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. All included experiments use artificial data and artificial outcomes.
+> **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. The web demonstration uses artificial data only. A separate NHANES public-data research experiment is available; its execution status and aggregate results are tracked in GitHub Actions.
 
 ## Part I — Scientific overview
 
@@ -127,7 +127,7 @@ This is a curated subset, not a complete LOINC/UCUM implementation. No automatic
 
 The current catalog yields 17 raw measurements and 23 derived attributes (17 interval positions and 6 ratios/differences). The separate longitudinal engine adds 85 fixed-schema attributes (latest, previous, delta, elapsed days and delta/day per measurement). It excludes observations collected or made available after the index timestamp; mixed-patient histories and ambiguous equal-time observations are rejected. Comparability of assay methods must be established by the caller. A separate artificial trajectory experiment compares cross-sectional features against the combined 125-feature schema on the same patient-disjoint split.
 
-The streaming JSONL adapter accepts synthetic identifiers only and rejects unknown fields. See [dataset contract](docs/dataset-contract.md). It does not import MIMIC, NHANES or other restricted sources yet.
+The streaming JSONL adapter accepts synthetic identifiers only and rejects unknown fields. See [dataset contract](docs/dataset-contract.md). It remains synthetic-only. A separate research-only NHANES adapter does not use this synthetic contract.
 
 ### 12. Evaluation protocol
 
@@ -155,6 +155,7 @@ src/biomarker_modeling/
   demo_data.py          # six independent artificial cases
   demo_api.py           # read-only FastAPI demo
   document_engine.py    # controlled PDF extraction, OCR and verification
+  nhanes.py             # public survey research adapter and benchmark
   web/                  # responsive Portuguese dashboard
 tests/                  # unit and integration tests
 docs/                   # scientific protocol and governance
@@ -167,7 +168,8 @@ CITATION.cff            # academic citation metadata
 - [x] Research package and CI
 - [x] Curated terminology and panel feature extraction
 - [x] Integrated synthetic benchmark with held-out calibration
-- [ ] Authorized dataset adapters and cohort specification
+- [x] Public NHANES research adapter and prespecified cross-sectional endpoint
+- [ ] Restricted cohort adapters and independent Brazilian validation
 - [x] As-of-index longitudinal feature construction
 - [x] Synthetic JSONL interchange adapter
 - [x] Grouped cross-validation with inner calibration
@@ -240,7 +242,18 @@ The dashboard includes a document module with two controlled fixtures: a text-ba
 
 This is a controlled-template experiment, not general laboratory OCR validation. OCR errors are expected and never silently corrected. The document module does not train or infer disease predictions. See [document extraction protocol](docs/document-extraction.md).
 
-### 18. References and citation
+### 18. Public-data training experiment: NHANES
+
+The separate research pipeline downloads official public CDC XPT files for 2015–2016 and 2017–2018. It learns a cross-sectional association with DIQ010 (self-reported history of professional diagnosis of diabetes), not incident diabetes or undiagnosed disease. It uses 2015–2016 for model fitting and independent calibration, and 2017–2018 as a fixed temporal holdout. Demographic and HbA1c baselines are compared with lab feature sets with and without HbA1c. Glucose and triglycerides are omitted to avoid mixing nonreference serum measurements and fasting subsample weights. Five model families can be evaluated; MEC-weighted metrics are descriptive point estimates, not complex-survey inference. No individual predictions or trained weights are distributed.
+
+```sh
+python -m pip install -e ".[research,boosting,dev]"
+python -m biomarker_modeling.nhanes --extended
+```
+
+This command downloads public data into ignored local storage and produces only aggregate JSON at `artifacts/nhanes/report.json`. The dedicated [NHANES workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes.yml) also runs the experiment and publishes aggregate results if successful. Results are not assumed until the workflow completes. The synthetic dashboard is unchanged. See [NHANES research protocol](docs/nhanes-research.md) for sources, eligibility, ethics and limitations.
+
+### 19. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/

@@ -35,3 +35,6 @@ A local read-only dashboard exposes the previously defined artificial experiment
 
 ## v0.6.0 extension
 Controlled synthetic PDFs exercise embedded text and local Tesseract OCR, with source hashes, row coordinates, strict parsing and exact verification against artificial fixture truth. Any ambiguous or mismatched row blocks normalization. No heterogeneous documents, clinical accuracy claims, external file ingestion or audited clinical review are supported.
+
+## Public-data research extension
+See [NHANES research protocol](nhanes-research.md) for the prespecified retrospective cross-sectional experiment. It is distinct from the synthetic web demonstration. A successful execution is not evidence of clinical diagnostic validity or future risk prediction.
