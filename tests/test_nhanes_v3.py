@@ -52,3 +52,9 @@ def test_optional_neural():
         p=model.predict_proba(x[60:])
         assert p.shape==(20,2) and np.isfinite(p).all()
         assert np.allclose(p.sum(axis=1),1)
+
+
+def test_triglyceride_code_by_cycle():
+    from biomarker_modeling.nhanes_expanded import triglyceride_field
+    assert triglyceride_field(2013)==triglyceride_field(2015)=="LBXTR"
+    assert triglyceride_field(2021)=="LBXTLG"

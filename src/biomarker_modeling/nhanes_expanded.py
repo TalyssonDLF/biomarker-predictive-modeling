@@ -49,6 +49,11 @@ def derived(frame):
     return f
 
 
+def triglyceride_field(year):
+    # CDC TRIGLY_L changed from LBXTR to LBXTLG with a new assay.
+    return "LBXTLG" if year==2021 else "LBXTR"
+
+
 def load_expanded(year,cache):
     frame,flow,sources=load_cycle(year,cache)
     def merge(component,mapping):
@@ -75,7 +80,7 @@ def load_expanded(year,cache):
     full=derived(frame)
     merge("GLU",{"LBXGLU":"fasting_glucose","WTSAF2YR":"fast_weight"})
     merge("INS",{"LBXIN":"fasting_insulin"})
-    merge("TRIGLY",{"LBXTR":"triglycerides"})
+    merge("TRIGLY",{triglyceride_field(year):"triglycerides"})
     fasting=frame.loc[frame.fast_weight.gt(0)].copy()
     fasting["weight"]=fasting.fast_weight
     fasting=derived(fasting)

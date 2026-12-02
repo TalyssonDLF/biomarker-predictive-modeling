@@ -10,3 +10,6 @@ Disjoint 60/15/15/10 fitting, calibration, threshold and conformal subsets. Nest
 
 ## Remaining work
 See [research extensions](nhanes-extensions.md) for TabNet, Explainable Boosting Machine, family-history ablation, separate self-reported endpoints and a gated local-checkpoint TabPFN adapter. Execution must be verified. TabPFN weights require license review and explicit access; no external hosted inference of survey rows. Longitudinal clinical datasets require authorized access; independent Brazilian validation and prospective clinical validation cannot be completed with NHANES. No personal data or individual model outputs published. Results are not clinical diagnosis, screening or future risk.
+
+## Schema correction
+Initial v3 CI passed ten unit tests but stopped at the 2021–2023 triglyceride import. The revised [CDC TRIGLY_L codebook](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/TRIGLY_L.htm) uses LBXTLG rather than LBXTR and documents assay/instrument changes. The mapping is now cycle-specific. Values retain their measured mg/dL scale; no cross-assay conversion is silently applied. This assay shift remains a limitation and a robustness stressor. No v3 performance claim was made from the failed run.

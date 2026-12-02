@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/biomarker_modeling/research_extensions.py"
+      - "src/biomarker_modeling/nhanes_expanded.py"
       - "tests/test_research_extensions.py"
       - ".github/workflows/nhanes-extensions.yml"
 permissions:
