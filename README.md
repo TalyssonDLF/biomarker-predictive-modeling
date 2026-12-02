@@ -489,7 +489,33 @@ python -m biomarker_modeling.nhanes_v4c_endpoints --target hypertension_history
 
 [Main v4c workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4c.yml) and [endpoint matrix](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4c-endpoints.yml).
 
-### 29. References and citation
+### 29. Verified v4c results
+
+[Main workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46933561644) (four tests passed), [aggregate artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46933561644/artifacts/15637430984), [five successful endpoint jobs](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46933561636). Best observed v4c ROC-AUC 96.90% (soft vote, 2011–12 fasting); balanced accuracy 92.76% (XGBoost glucose-only schema, same cohort); conventional accuracy 95.62% (TabM, 2003–04 fasting). Distinct configurations, all exploratory reuse. In the 2011–12 fasting cohort, removal of both glycemic blocks: specificity 41.46% -> 83.04%, balanced accuracy 69.54% -> 81.49%, sensitivity 97.63% -> 79.94%, PPV 14.67% -> 32.70%. This is a trade-off, not clinical reliability.
+
+| Specialized endpoint, 2011–12 | Best core ROC-AUC | Best specialized ROC-AUC |
+| --- | ---: | ---: |
+| Hypertension history | 79.48% | 83.78% |
+| Weak/failing kidneys history | 76.09% | 78.52% |
+| Coronary disease history | 88.51% | 88.73% |
+| Liver condition history | 74.23% | 75.92% |
+| Low hemoglobin proxy (adult recorded males) | 83.60% | 86.21% |
+
+These are descriptive best-candidate results, not a paired statistical superiority test. No clinical validity; v4c paired intervals not produced.
+
+### 30. V5a — External-source longitudinal and hospital outcomes
+
+[External research protocol](docs/external-research-v5.md). Two separately trained public-source experiments: PhysioNet ICU Challenge 2012 A/B (24h/48h longitudinal biomarker summaries and in-hospital mortality, C reserved), and UCI Diabetes 130-US Hospitals (patient-grouped 30-day readmission, discharge-time features). No pooling with NHANES labels; these are new outcome models, not external validation of the same diabetes-history model. Fixed OOF weighted ensemble, disjoint calibration/threshold/conformal partitions, leakage tests and aggregate-only reports. Source access/license and limitations documented. Results pending successful execution.
+
+```sh
+python -m pip install -e ".[research,boosting,advanced,dev]"
+python -m biomarker_modeling.external_research --dataset icu
+python -m biomarker_modeling.external_research --dataset readmission
+```
+
+[External research workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/external-research-v5.yml). CDC linked mortality, MIMIC-IV demo and credentialed clinical databases remain separate planned integrations.
+
+### 31. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
