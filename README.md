@@ -464,7 +464,32 @@ python -m biomarker_modeling.nhanes_v4b --trials 30 --bootstrap 200
 
 [Automated v4b workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4b.yml).
 
-### 27. References and citation
+### 27. Verified v4b results
+
+[Successful v4b workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46932252992) (five specific tests passed), [aggregate artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46932252992/artifacts/15634024412). Nine cycles: 45,526 full-cohort participants, 31,694 development (19,013 fit); fasting development 15,746 (9,445 fit). 2003–04 first-use historical test; 2005–06 and 2011–12 exploratory reuse.
+
+| Fasting test cycle | Original stacking ROC-AUC | Expanded stacking ROC-AUC | Fasting expanded stacking ROC-AUC | Availability router ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| 2003–04 | 94.33% | 95.11% | 94.62% | 94.62% |
+| 2005–06 | 94.90% | 95.41% | 96.03% | 96.03% |
+| 2011–12 | 96.07% | 96.20% | 96.89% | 96.89% |
+
+Best observed ROC-AUC 96.89% (router, exploratory 2011–12 fasting); balanced accuracy 92.57% (LightGBM, same cohort); conventional accuracy 95.33% (CatBoost Pareto, historical 2003–04 fasting). These are distinct classifiers. Removal of both glycemic blocks in the 2011–12 router stress reduced specificity to 41.46% despite 97.63% sensitivity; high sensitivity alone is not reliability. Paired intervals are approximate and available in the artifact; numerical bounds not reviewed. No clinical validity.
+
+### 28. Robust experts and foundation models (protocol v4c)
+
+New [v4c protocol](docs/nhanes-v4c.md): independent expert calibration and operating thresholds, nonnegative OOF weighted stacking, actual upstream TabM, 100-trial multiobjective CatBoost searches, documented 2005–06 creatinine correction and recomputed indices, assay-drift audit and insulin/triglyceride-exclusion sensitivity analysis, aggregate FP/FN analysis and missingness stress. All existing test cycles are exploratory reuse. Additional endpoint matrix evaluates core versus condition-specific features across six development cycles. Local checkpoint-only TabPFN and TabICL adapters require compatible packages, licensed weights and offline execution; not benchmarked in automated CI. Broader assay harmonization and independent clinical validation remain incomplete. No performance claim until execution is verified.
+
+```sh
+# Install CPU PyTorch first, then:
+python -m pip install -e ".[research,boosting,advanced,tabm,dev]"
+python -m biomarker_modeling.nhanes_v4c --trials 100
+python -m biomarker_modeling.nhanes_v4c_endpoints --target hypertension_history
+```
+
+[Main v4c workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4c.yml) and [endpoint matrix](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4c-endpoints.yml).
+
+### 29. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
