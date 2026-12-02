@@ -4,7 +4,7 @@
 
 Version 0.6.0 | Research software | Python 3.11+
 
-> **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. The web demonstration uses artificial data only. A separate NHANES public-data research experiment is available; its execution status and aggregate results are tracked in GitHub Actions.
+> **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. The web demonstration uses artificial data only. A separate NHANES public-data research experiment is available; its verified aggregate results are documented in [Empirical results](#20-empirical-results--nhanes-public-data-benchmarks), with full execution logs in GitHub Actions.
 
 ## Part I — Scientific overview
 
@@ -267,7 +267,121 @@ python -m biomarker_modeling.nhanes_advanced --extended --bootstrap 200
 
 Outputs aggregate JSON only. See [advanced research protocol](docs/nhanes-advanced.md) and [workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v2.yml). The clinical endpoint and synthetic-only dashboard restrictions are unchanged.
 
-### 20. References and citation
+### 20. Empirical results — NHANES public-data benchmarks
+
+**Verified on December 2, 2026.** Both research workflows completed successfully. All results below are extracted from their recorded execution logs, using calibrated probabilities and the applicable survey weights for descriptive point estimates.
+
+**Endpoint:** self-reported history of clinician-diagnosed diabetes (DIQ010). These results do not establish diagnostic accuracy for undiagnosed diabetes, future disease incidence, clinical utility or generalization to Brazilian patients.
+
+#### Cohort and evaluation design
+
+| NHANES cycle | Eligible participants | Role |
+| --- | ---: | --- |
+| 2015–2016 | 5,087 | Development; original experiment: 3,815 fit / 1,272 calibration; advanced experiment: 70/15/15 fit, calibration and threshold selection |
+| 2017–2018 | 4,868 | Original temporal holdout; exploratory reuse in v2 |
+| 2021–2023 | 5,576 | First-use temporal holdout in v2 |
+| **Total** | **15,531** | Unique participants across the three survey cycles |
+
+#### Advanced experiment — 2021–2023 first-use temporal holdout
+
+- Highest ROC-AUC: **95.51%** (top-three soft voting).
+- Highest conventional accuracy at the balanced operating point: **93.23%** (age/sex/HbA1c logistic reference).
+- Highest balanced accuracy: **88.74%** (Extra Trees).
+- Highest sensitivity at this operating point: **92.87%** (histogram gradient boosting).
+- Highest average precision: **83.37%** (CatBoost), which also had the lowest Brier score (0.04094).
+
+**Full laboratory features including HbA1c, plus reference baseline**
+
+| Model | ROC-AUC ↑ | Accuracy ↑ | Balanced accuracy ↑ | Sensitivity ↑ | Specificity ↑ | Average precision ↑ | F1 ↑ | Brier ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Top-3 soft voting | 95.51% | 84.26% | 87.78% | 92.41% | 83.15% | 83.25% | 58.59% | 0.04136 |
+| Extra Trees | 95.35% | 90.79% | 88.74% | 86.04% | 91.44% | 82.17% | 69.25% | 0.04231 |
+| Histogram gradient boosting | 95.32% | 82.26% | 86.84% | 92.87% | 80.81% | 82.24% | 55.79% | 0.04265 |
+| XGBoost | 95.31% | 85.21% | 87.57% | 90.69% | 84.45% | 82.75% | 59.63% | 0.04261 |
+| CatBoost | 95.30% | 85.33% | 88.08% | 91.71% | 84.46% | 83.37% | 60.10% | 0.04094 |
+| LightGBM | 95.27% | 84.86% | 87.52% | 91.01% | 84.02% | 82.66% | 59.17% | 0.04263 |
+| Logistic regression | 94.33% | 82.08% | 86.07% | 91.34% | 80.81% | 78.31% | 55.12% | 0.04626 |
+| Spline logistic regression | 94.20% | 86.49% | 88.07% | 90.15% | 85.99% | 81.21% | 61.66% | 0.04460 |
+| Logistic regression (age, sex, HbA1c baseline) | 94.14% | 93.23% | 87.11% | 79.04% | 95.17% | 77.86% | 73.78% | 0.04664 |
+
+**Laboratory features excluding HbA1c**
+
+| Model | ROC-AUC ↑ | Accuracy ↑ | Balanced accuracy ↑ | Sensitivity ↑ | Specificity ↑ | Average precision ↑ | F1 ↑ | Brier ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XGBoost | 83.45% | 77.07% | 75.78% | 74.07% | 77.49% | 44.37% | 43.78% | 0.08650 |
+| Top-3 soft voting | 83.23% | 74.47% | 75.02% | 75.74% | 74.30% | 44.04% | 41.69% | 0.08692 |
+| CatBoost | 82.82% | 75.79% | 74.92% | 73.78% | 76.06% | 43.02% | 42.34% | 0.08767 |
+| LightGBM | 82.82% | 73.88% | 74.69% | 75.75% | 73.63% | 43.19% | 41.14% | 0.08702 |
+| Extra Trees | 82.71% | 77.07% | 75.17% | 72.67% | 77.68% | 39.96% | 43.31% | 0.08763 |
+| Histogram gradient boosting | 82.57% | 76.51% | 74.69% | 72.30% | 77.09% | 42.41% | 42.59% | 0.08802 |
+| Spline logistic regression | 81.01% | 81.63% | 72.26% | 59.93% | 84.60% | 40.65% | 44.01% | 0.08830 |
+| Logistic regression | 80.94% | 74.61% | 73.75% | 72.61% | 74.89% | 37.91% | 40.80% | 0.08899 |
+
+All classification metrics shown use each model's balanced threshold selected on the separate development threshold partition, not the test set. Other prespecified operating points (0.5 and development sensitivity target of 90%) and subgroup results are in the aggregate report. ROC-AUC is a ranking metric, not the percentage of correct classifications. Conventional accuracy can favor a majority-class classifier; sensitivity, specificity, balanced accuracy and predictive values should be interpreted together.
+
+#### Advanced experiment — 2017–2018 exploratory comparison
+
+**With HbA1c, plus reference baseline**
+
+| Model | ROC-AUC ↑ | Accuracy ↑ | Balanced accuracy ↑ | Sensitivity ↑ | Specificity ↑ | Average precision ↑ | F1 ↑ | Brier ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CatBoost | 94.55% | 86.31% | 87.82% | 89.79% | 85.84% | 82.78% | 61.18% | 0.04295 |
+| Top-3 soft voting | 94.51% | 85.24% | 87.75% | 91.06% | 84.45% | 82.74% | 59.71% | 0.04290 |
+| XGBoost | 94.45% | 86.14% | 87.44% | 89.16% | 85.73% | 82.17% | 60.71% | 0.04369 |
+| LightGBM | 94.37% | 85.46% | 87.33% | 89.78% | 84.87% | 81.93% | 59.73% | 0.04400 |
+| Histogram gradient boosting | 94.35% | 81.96% | 85.94% | 91.18% | 80.70% | 81.79% | 54.83% | 0.04392 |
+| Extra Trees | 94.17% | 91.28% | 88.88% | 85.71% | 92.04% | 82.29% | 70.25% | 0.04320 |
+| Logistic regression | 94.04% | 82.89% | 86.01% | 90.12% | 81.91% | 77.32% | 55.86% | 0.04719 |
+| Logistic regression (age, sex, HbA1c baseline) | 93.83% | 92.85% | 85.99% | 76.96% | 95.02% | 76.33% | 72.12% | 0.04779 |
+| Spline logistic regression | 93.70% | 86.40% | 87.21% | 88.28% | 86.15% | 77.86% | 60.93% | 0.04673 |
+
+**Without HbA1c**
+
+| Model | ROC-AUC ↑ | Accuracy ↑ | Balanced accuracy ↑ | Sensitivity ↑ | Specificity ↑ | Average precision ↑ | F1 ↑ | Brier ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Extra Trees | 83.49% | 78.11% | 75.83% | 72.83% | 78.83% | 42.78% | 44.42% | 0.08536 |
+| CatBoost | 83.01% | 76.35% | 74.56% | 72.22% | 76.91% | 44.15% | 42.31% | 0.08648 |
+| Top-3 soft voting | 82.92% | 74.81% | 75.83% | 77.18% | 74.48% | 44.40% | 42.39% | 0.08712 |
+| Histogram gradient boosting | 82.55% | 76.31% | 74.54% | 72.21% | 76.87% | 43.68% | 42.26% | 0.08765 |
+| LightGBM | 82.50% | 73.80% | 75.13% | 76.87% | 73.39% | 44.25% | 41.34% | 0.08700 |
+| XGBoost | 82.44% | 76.95% | 74.88% | 72.17% | 77.60% | 43.79% | 42.92% | 0.08818 |
+| Spline logistic regression | 81.80% | 81.12% | 73.14% | 62.64% | 83.64% | 39.65% | 44.35% | 0.08944 |
+| Logistic regression | 80.82% | 76.55% | 73.85% | 70.29% | 77.40% | 41.28% | 41.86% | 0.08703 |
+
+#### Original experiment — 2017–2018
+
+**With HbA1c, plus reference baseline**
+
+| Model | ROC-AUC ↑ | Average precision ↑ | Brier ↓ |
+| --- | ---: | ---: | ---: |
+| CatBoost | 94.24% | 80.74% | 0.04514 |
+| LightGBM | 94.18% | 81.20% | 0.04476 |
+| Logistic regression | 94.02% | 77.27% | 0.04803 |
+| Histogram gradient boosting | 93.86% | 79.77% | 0.04596 |
+| Logistic regression (age, sex, HbA1c baseline) | 93.83% | 76.33% | 0.04907 |
+| XGBoost | 93.26% | 78.64% | 0.04802 |
+
+**Without HbA1c, plus demographic baseline**
+
+| Model | ROC-AUC ↑ | Average precision ↑ | Brier ↓ |
+| --- | ---: | ---: | ---: |
+| CatBoost | 81.64% | 41.27% | 0.08826 |
+| LightGBM | 81.33% | 41.55% | 0.08807 |
+| Logistic regression | 80.57% | 40.68% | 0.08750 |
+| Histogram gradient boosting | 80.38% | 41.12% | 0.08854 |
+| XGBoost | 79.76% | 38.33% | 0.09022 |
+| Logistic regression (age, sex baseline) | 75.51% | 25.74% | 0.09694 |
+
+The original protocol did not report threshold-dependent accuracy. CatBoost's ROC-AUC changed from 94.24% to 94.55% on the reused 2017–2018 cycle (approximately +0.32 percentage points based on unrounded values). The new 2021–2023 ensemble result of 95.51% is from a different population/time period, so its difference from the original 94.24% is not an isolated estimate of architectural improvement.
+
+#### Reproducibility and interpretation
+
+- [Original verified workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46922252767) — [aggregate report artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46922252767/artifacts/15628048142).
+- [Advanced verified workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46924564963) — [aggregate report artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46924564963/artifacts/15630123609).
+- Advanced workflow: six specific automated tests passed. Artifacts are subject to the workflow's 14-day retention policy; the commands above reproduce the experiment.
+- The advanced report includes approximate 95% bootstrap intervals and paired differences versus the HbA1c reference. These were generated successfully but their numeric bounds are not reproduced here; statistical superiority has not been established. Comparisons across many candidates are descriptive and exploratory. No clinical deployment or individual risk estimates are supported.
+
+### 21. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
