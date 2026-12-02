@@ -26,3 +26,6 @@ Seventeen explicitly coded measurements are supported. Panel co-collection is a 
 - Collins et al. TRIPOD+AI. BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC: https://loinc.org/
 - UCUM: https://ucum.org/
+
+## v0.4.0 extension
+A separate artificial trajectory cohort has one index per synthetic patient, with a prior panel and arbitrary outcome correlated with a simulated latent change. Compare cross-sectional and combined longitudinal features on the same independent training, calibration and test groups. Report ROC, precision-recall, calibration curves and Brier score; optionally compute held-out aggregate native XGBoost TreeSHAP contributions in raw log-odds and verify additivity. This designed simulation cannot demonstrate clinical utility, real-world temporal generalization or causal explanation. No external data or clinical endpoint is used.

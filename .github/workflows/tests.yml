@@ -22,3 +22,9 @@ jobs:
       - run: python -m biomarker_modeling.benchmark
       - run: python -m biomarker_modeling.panel_benchmark
       - run: python -m biomarker_modeling.grouped_evaluation --extended --patients 200 --folds 3
+      - run: python -m biomarker_modeling.reporting --extended --patients 200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-research-report-${{ matrix.python-version }}
+          path: artifacts/research-report/
+          retention-days: 14

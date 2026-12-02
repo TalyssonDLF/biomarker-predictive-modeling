@@ -2,7 +2,7 @@
 
 **An experimental framework for explainable, laboratory-based clinical prediction research.**
 
-Version 0.3.0 | Research software | Python 3.11+
+Version 0.4.0 | Research software | Python 3.11+
 
 > **Research only.** No model in this repository has been clinically validated. Do not use it for diagnosis, triage, treatment or patient care. All included experiments use artificial data and artificial outcomes.
 
@@ -126,7 +126,7 @@ This is a curated subset, not a complete LOINC/UCUM implementation. No automatic
 
 ### 11. Longitudinal features and dataset interchange
 
-The current catalog yields 17 raw measurements and 23 derived attributes (17 interval positions and 6 ratios/differences). The separate longitudinal engine adds 85 fixed-schema attributes (latest, previous, delta, elapsed days and delta/day per measurement). It excludes observations collected or made available after the index timestamp; mixed-patient histories and ambiguous equal-time observations are rejected. Comparability of assay methods must be established by the caller. No longitudinal endpoint model is trained yet.
+The current catalog yields 17 raw measurements and 23 derived attributes (17 interval positions and 6 ratios/differences). The separate longitudinal engine adds 85 fixed-schema attributes (latest, previous, delta, elapsed days and delta/day per measurement). It excludes observations collected or made available after the index timestamp; mixed-patient histories and ambiguous equal-time observations are rejected. Comparability of assay methods must be established by the caller. A separate artificial trajectory experiment compares cross-sectional features against the combined 125-feature schema on the same patient-disjoint split.
 
 The streaming JSONL adapter accepts synthetic identifiers only and rejects unknown fields. See [dataset contract](docs/dataset-contract.md). It does not import MIMIC, NHANES or other restricted sources yet.
 
@@ -150,6 +150,9 @@ src/biomarker_modeling/
   dataset_adapter.py    # synthetic JSONL reader
   model_registry.py     # optional CPU boosting backends
   grouped_evaluation.py # grouped CV + independent calibration
+  longitudinal_benchmark.py # artificial trajectory experiment
+  explainability.py     # native XGBoost TreeSHAP
+  reporting.py          # aggregate HTML/JSON reports
 tests/                  # unit and integration tests
 docs/                   # scientific protocol and governance
 .github/workflows/      # automated testing
@@ -166,13 +169,28 @@ CITATION.cff            # academic citation metadata
 - [x] Synthetic JSONL interchange adapter
 - [x] Grouped cross-validation with inner calibration
 - [x] Optional CatBoost, XGBoost and LightGBM
-- [ ] Longitudinal model experiments and external validation
-- [ ] SHAP evaluation and additional model families
+- [ ] External validation
+- [x] Native XGBoost TreeSHAP (aggregate raw-margin contributions)
+- [x] Artificial longitudinal model experiment
+- [x] Standalone HTML and JSON research reports
+- [ ] Additional explanation validation and model families
 - [ ] Document extraction with verified provenance
 - [ ] Clinical safety and evidence modules
 - [ ] Research API, deployment controls and prospective evaluation
 
-### 15. References and citation
+### 15. Scientific reports and explainability
+
+Run the synthetic longitudinal experiment and generate a standalone report:
+
+```sh
+python -m biomarker_modeling.reporting --patients 1000
+# Include native XGBoost TreeSHAP (install the boosting extra first):
+python -m biomarker_modeling.reporting --extended --patients 1000
+```
+
+Outputs: `artifacts/research-report/report.html` and `report.json`. The report includes ROC, precision–recall and calibration curves, raw/calibrated metrics and optional mean absolute TreeSHAP contributions from held-out artificial panels. TreeSHAP values explain uncalibrated model log-odds, not clinical causality or calibrated probabilities; additivity is checked. The artificial endpoint is deliberately generated from latent simulated trajectories. Any apparent longitudinal improvement is not clinical evidence. The cross-sectional grouped experiment remains separate.
+
+### 16. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
