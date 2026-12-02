@@ -1,0 +1,36 @@
+name: NHANES multi-cycle research v4a
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/nhanes_multicycle.py"
+      - "src/biomarker_modeling/nhanes.py"
+      - "tests/test_nhanes_multicycle.py"
+      - ".github/workflows/nhanes-v4a.yml"
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[research,boosting,advanced,dev]"
+      - run: python -m pytest tests/test_nhanes.py tests/test_nhanes_advanced.py tests/test_nhanes_multicycle.py
+      - run: python -m biomarker_modeling.nhanes_multicycle --trials 12 --bootstrap 200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nhanes-v4a-aggregate-report
+          path: artifacts/nhanes-v4a/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/nhanes

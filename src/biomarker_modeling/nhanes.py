@@ -19,7 +19,7 @@ from threadpoolctl import threadpool_limits
 from .model_registry import build_model, BASE_MODELS, OPTIONAL_MODELS
 from .panel_benchmark import _logits
 
-CYCLES = {2013: "H", 2015: "I", 2017: "J", 2021: "L"}
+CYCLES = {2005: "D", 2007: "E", 2009: "F", 2011: "G", 2013: "H", 2015: "I", 2017: "J", 2021: "L"}
 # CDC codebooks; source values already use the listed canonical scales.
 TABLES = {
     "DEMO": {"RIDAGEYR": "age", "RIAGENDR": "sex_code", "WTMEC2YR": "weight",
@@ -78,7 +78,7 @@ def fetch_xpt(year, component, cache, columns=None):
         mapping["WTPH2YR"] = "phlebotomy_weight"
     fields = ["SEQN", *mapping]
     if not set(fields).issubset(frame.columns):
-        raise ValueError(f"Missing documented columns in {component}_{CYCLES[year]}")
+        raise ValueError(f"Missing documented columns in {component}_{CYCLES[year]}: {sorted(set(fields)-set(frame.columns))}")
     frame = frame[fields].rename(columns=mapping)
     if frame.SEQN.isna().any() or frame.SEQN.duplicated().any():
         raise ValueError("Invalid survey linkage key")

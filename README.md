@@ -383,7 +383,7 @@ The original protocol did not report threshold-dependent accuracy. CatBoost's RO
 
 ### 21. Expanded research experiment (protocol v3)
 
-A separate experiment expands the harmonized survey features with anthropometry, mean measured blood pressure, urinary albumin/creatinine, smoking and sedentary time, plus waist/height, SII, FIB-4, race-free CKD-EPI 2021 eGFR, UACR and pulse pressure. A distinct positive-fasting-weight cohort adds fasting glucose, insulin, triglycerides, HOMA-IR, TyG, TyG-BMI and TG/HDL. Compare original versus expanded feature schemas **on identical eligible cohorts**, with and without HbA1c. Family history is excluded from the harmonized model because MCQ300C was dropped in 2021–2023. Diet and non-comparable physical activity questionnaires need separate harmonization. Blood pressure and laboratory assay protocols differ by cycle. The 2021–2023 triglyceride mapping uses LBXTLG rather than the earlier LBXTR, per the CDC codebook; assay shifts are not silently corrected. The first v3 execution passed its ten unit tests but failed on that source-schema change; the corrected run must complete before results can be reported.
+A separate experiment expands the harmonized survey features with anthropometry, mean measured blood pressure, urinary albumin/creatinine, smoking and sedentary time, plus waist/height, SII, FIB-4, race-free CKD-EPI 2021 eGFR, UACR and pulse pressure. A distinct positive-fasting-weight cohort adds fasting glucose, insulin, triglycerides, HOMA-IR, TyG, TyG-BMI and TG/HDL. Compare original versus expanded feature schemas **on identical eligible cohorts**, with and without HbA1c. Family history is excluded from the harmonized model because MCQ300C was dropped in 2021–2023. Diet and non-comparable physical activity questionnaires need separate harmonization. Blood pressure and laboratory assay protocols differ by cycle. The 2021–2023 triglyceride mapping uses LBXTLG rather than the earlier LBXTR, per the CDC codebook; assay shifts are not silently corrected. The first v3 execution passed its ten unit tests but failed on that source-schema change; the corrected run subsequently completed successfully.
 
 Optuna TPE performs bounded **nested** training-only tuning of histogram gradient boosting, CatBoost, XGBoost and LightGBM; cross-fitted predictions train a regularized logistic stacking model. Extra Trees and spline logistic regression are included. Optional CPU FT-style feature transformer and autoencoder/logistic baselines train within each fold, without pretrained weights. Independent development subsets calibrate probabilities, select thresholds and estimate split-conformal prediction sets. The report evaluates discrimination, classification, subgroup metrics, empirical prediction-set coverage, abstention proxies and missing-feature-block stress. Conformal coverage is not guaranteed under temporal shift or complex survey sampling.
 
@@ -396,7 +396,7 @@ python -m biomarker_modeling.nhanes_v3 --trials 3
 python -m biomarker_modeling.nhanes_v3 --trials 3 --neural
 ```
 
-[Automated v3 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v3.yml). Aggregate results only; the v2 measured results above remain the verified reference until v3 execution is inspected.
+[Automated v3 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v3.yml). Aggregate results only. The corrected v3 workflow completed successfully; verified results are summarized below.
 
 ### 22. Additional models and separate exploratory endpoints
 
@@ -410,9 +410,37 @@ python -m pip install -e ".[research,boosting,advanced,extensions,dev]"
 python -m biomarker_modeling.research_extensions
 ```
 
-Results are aggregate-only and pending workflow verification. Dietary intake, harmonized physical activity beyond sitting, real longitudinal patient data and independent Brazilian clinical validation still require additional work and/or access authorization.
+Results are aggregate-only; the corrected workflow completed successfully. Dietary intake, harmonized physical activity beyond sitting, real longitudinal patient data and independent Brazilian clinical validation still require additional work and/or access authorization.
 
-### 23. References and citation
+### 23. Verified v3 and extension results
+
+Verified December 2, 2026: [v3 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46927330163) (11 specific tests passed), [v3 aggregate artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46927330163/artifacts/15632382270), [extension workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46927330119) and [extension aggregate artifact](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46927330119/artifacts/15632176946).
+
+| v3 feature schema | 2013–2014 historical first-use: best weighted ROC-AUC | 2021–2023 exploratory reuse: best weighted ROC-AUC |
+| --- | ---: | ---: |
+| Original | 94.46% | 95.34% |
+| Expanded | 95.13% | 96.19% |
+| Expanded without HbA1c | 86.85% | 86.90% |
+| Fasting original | 95.92% | 96.14% |
+| Fasting expanded | 96.71% | **96.87%** |
+| Fasting without HbA1c | 95.15% | 95.05% |
+
+Full cohort sizes: 5,233 and 5,576; fasting subsets: 2,503 and 3,147, respectively. In distinct configurations, highest observed conventional accuracy was 96.10% (CatBoost, historical fasting-expanded), average precision 85.92% (stacking, exploratory fasting-expanded), sensitivity 96.86% (FT-style transformer, exploratory fasting without HbA1c), and balanced accuracy 90.65% (CatBoost, exploratory fasting-original). These are not simultaneous properties of one classifier. Accuracy uses the development-selected balanced threshold. ROC-AUC is not accuracy. The v3 confidence intervals have not yet been implemented.
+
+Extension results on 2021–2023 (best observed ROC-AUC): diabetes history 95.71%, coronary disease history 86.45%, weak/failing kidneys history 83.63%, hypertension history 79.26%, male low-hemoglobin proxy 78.46%, liver-condition history 68.81%. Family-history ablation in 2013–2014: CatBoost increased from 94.68% to 95.25% ROC-AUC on matched participants. TabNet did not outperform CatBoost. All results are exploratory, not evidence of diagnostic accuracy, prospective risk or clinical utility.
+
+### 24. Multi-cycle dataset expansion (protocol v4a)
+
+The new [v4a protocol](docs/nhanes-v4a.md) prioritizes larger development data: six public cycles (2007–08, 2009–10, 2013–14, 2015–16, 2017–18, 2021–23) and two previously unused historical holdouts (2005–06 and 2011–12). Compare a 2015–16-only control and pooled development using identical core features and fixed model configurations on the same holdouts. Includes five-fold cycle-grouped OOF stacking, separate bounded multiobjective Optuna CatBoost tuning, equal-cycle calibration/threshold weights, and approximate paired bootstrap intervals for fixed CatBoost and stacking. The actual cohort sizes and performance require successful execution. This is a historical benchmark; assay changes and survey design remain limitations.
+
+```sh
+python -m pip install -e ".[research,boosting,advanced,dev]"
+python -m biomarker_modeling.nhanes_multicycle --trials 12 --bootstrap 200
+```
+
+[Multi-cycle workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v4a.yml). Expanded fasting harmonization, larger search budgets, foundation models and independent clinical validation are not part of this first v4a experiment.
+
+### 25. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
