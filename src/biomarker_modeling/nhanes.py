@@ -19,7 +19,7 @@ from threadpoolctl import threadpool_limits
 from .model_registry import build_model, BASE_MODELS, OPTIONAL_MODELS
 from .panel_benchmark import _logits
 
-CYCLES = {2015: "I", 2017: "J"}
+CYCLES = {2015: "I", 2017: "J", 2021: "L"}
 # CDC codebooks; source values already use the listed canonical scales.
 TABLES = {
     "DEMO": {"RIDAGEYR": "age", "RIAGENDR": "sex_code", "WTMEC2YR": "weight",
@@ -73,10 +73,13 @@ def fetch_xpt(year, component, cache):
     if not data.startswith(b"HEADER RECORD"):
         raise ValueError("Invalid cached XPT")
     frame = pd.read_sas(path, format="xport", encoding="utf-8")
-    fields = ["SEQN", *TABLES[component]]
+    mapping = dict(TABLES[component])
+    if year == 2021 and component == "CBC":
+        mapping["WTPH2YR"] = "phlebotomy_weight"
+    fields = ["SEQN", *mapping]
     if not set(fields).issubset(frame.columns):
         raise ValueError(f"Missing documented columns in {component}_{CYCLES[year]}")
-    frame = frame[fields].rename(columns=TABLES[component])
+    frame = frame[fields].rename(columns=mapping)
     if frame.SEQN.isna().any() or frame.SEQN.duplicated().any():
         raise ValueError("Invalid survey linkage key")
     return frame, {"file": path.name, "url": url, "sha256": sha256(data).hexdigest(),
@@ -88,6 +91,8 @@ def prepare(frames):
     for component in TABLES:
         if component != "DEMO":
             merged = merged.merge(frames[component], on="SEQN", how="left", validate="one_to_one")
+    if "phlebotomy_weight" in merged:
+        merged = merged.assign(weight=merged.phlebotomy_weight)
     total = len(merged)
     eligible = merged.age.ge(20) & merged.label.isin([1, 2]) & merged.weight.gt(0)
     eligible &= merged.sex_code.isin([1, 2])

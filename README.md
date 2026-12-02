@@ -156,6 +156,7 @@ src/biomarker_modeling/
   demo_api.py           # read-only FastAPI demo
   document_engine.py    # controlled PDF extraction, OCR and verification
   nhanes.py             # public survey research adapter and benchmark
+  nhanes_advanced.py    # tuning, ensemble, threshold audit and fresh temporal evaluation
   web/                  # responsive Portuguese dashboard
 tests/                  # unit and integration tests
 docs/                   # scientific protocol and governance
@@ -253,7 +254,20 @@ python -m biomarker_modeling.nhanes --extended
 
 This command downloads public data into ignored local storage and produces only aggregate JSON at `artifacts/nhanes/report.json`. The dedicated [NHANES workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes.yml) also runs the experiment and publishes aggregate results if successful. Results are not assumed until the workflow completes. The synthetic dashboard is unchanged. See [NHANES research protocol](docs/nhanes-research.md) for sources, eligibility, ethics and limitations.
 
-### 19. References and citation
+### 19. Advanced NHANES experiment (research protocol v2)
+
+The original experiment completed successfully ([run 46922252767](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46922252767)). The best weighted ROC-AUC was 0.942379 (CatBoost); this is not accuracy. The advanced experiment adds two model families (spline logistic regression and Extra Trees), bounded three-fold hyperparameter search using weighted out-of-fold average precision, and a top-three equal-weight soft-voting ensemble. Models, calibrators and thresholds are frozen using distinct 2015–2016 development partitions (70/15/15). The previously examined 2017–2018 cycle is an exploratory comparison only. August 2021–August 2023 is a first-use temporal evaluation; its phlebotomy weights (WTPH2YR) are used rather than MEC weights.
+
+Metrics include accuracy, balanced accuracy, sensitivity, specificity, precision, NPV, F1, confusion matrices, ROC-AUC, average precision and Brier score. Three prespecified operating points are evaluated: fixed 0.5, maximum balanced accuracy on the independent threshold subset, and highest threshold achieving at least 90% development sensitivity. Subgroup metrics by recorded sex and age, approximate 95% masked-PSU rescaled bootstrap intervals, and paired metric differences versus the age/sex/HbA1c baseline are included. These intervals are exploratory, not formal complex-survey domain inference or clinical guarantees. No optimization on either test cycle.
+
+```sh
+python -m pip install -e ".[research,boosting,dev]"
+python -m biomarker_modeling.nhanes_advanced --extended --bootstrap 200
+```
+
+Outputs aggregate JSON only. See [advanced research protocol](docs/nhanes-advanced.md) and [workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v2.yml). The clinical endpoint and synthetic-only dashboard restrictions are unchanged.
+
+### 20. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/

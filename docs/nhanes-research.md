@@ -14,3 +14,6 @@ Age >=20, positive MEC weight, documented sex code, DIQ010 yes/no (exclude borde
 
 ## Privacy and publication
 Only aggregate results and source hashes/row counts may be published. Do not release respondent rows, individual scores, fitted artifacts or attempt reidentification. The demo remains synthetic. Results cannot be used to guide patient care; clinical collaboration, Brazilian independent validation, governance and regulatory review remain necessary.
+
+## Advanced experiment
+The original protocol is retained for reproducibility. See [advanced research protocol](nhanes-advanced.md) for the separate v2 experiment, new development split and first-use 2021–2023 holdout. The old 2017–2018 results were inspected before v2 design, so reuse is exploratory.
