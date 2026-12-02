@@ -19,7 +19,7 @@ from threadpoolctl import threadpool_limits
 from .model_registry import build_model, BASE_MODELS, OPTIONAL_MODELS
 from .panel_benchmark import _logits
 
-CYCLES = {2015: "I", 2017: "J", 2021: "L"}
+CYCLES = {2013: "H", 2015: "I", 2017: "J", 2021: "L"}
 # CDC codebooks; source values already use the listed canonical scales.
 TABLES = {
     "DEMO": {"RIDAGEYR": "age", "RIAGENDR": "sex_code", "WTMEC2YR": "weight",
@@ -52,7 +52,7 @@ def source_url(year, component):
             f"{component}_{CYCLES[year]}.xpt")
 
 
-def fetch_xpt(year, component, cache):
+def fetch_xpt(year, component, cache, columns=None):
     path = cache / f"{component}_{CYCLES[year]}.xpt"
     url = source_url(year, component)
     if not path.exists():
@@ -73,8 +73,8 @@ def fetch_xpt(year, component, cache):
     if not data.startswith(b"HEADER RECORD"):
         raise ValueError("Invalid cached XPT")
     frame = pd.read_sas(path, format="xport", encoding="utf-8")
-    mapping = dict(TABLES[component])
-    if year == 2021 and component == "CBC":
+    mapping = dict(TABLES[component] if columns is None else columns)
+    if year == 2021 and component == "CBC" and columns is None:
         mapping["WTPH2YR"] = "phlebotomy_weight"
     fields = ["SEQN", *mapping]
     if not set(fields).issubset(frame.columns):

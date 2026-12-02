@@ -381,7 +381,24 @@ The original protocol did not report threshold-dependent accuracy. CatBoost's RO
 - Advanced workflow: six specific automated tests passed. Artifacts are subject to the workflow's 14-day retention policy; the commands above reproduce the experiment.
 - The advanced report includes approximate 95% bootstrap intervals and paired differences versus the HbA1c reference. These were generated successfully but their numeric bounds are not reproduced here; statistical superiority has not been established. Comparisons across many candidates are descriptive and exploratory. No clinical deployment or individual risk estimates are supported.
 
-### 21. References and citation
+### 21. Expanded research experiment (protocol v3)
+
+A separate experiment expands the harmonized survey features with anthropometry, mean measured blood pressure, urinary albumin/creatinine, smoking and sedentary time, plus waist/height, SII, FIB-4, race-free CKD-EPI 2021 eGFR, UACR and pulse pressure. A distinct positive-fasting-weight cohort adds fasting glucose, insulin, triglycerides, HOMA-IR, TyG, TyG-BMI and TG/HDL. Compare original versus expanded feature schemas **on identical eligible cohorts**, with and without HbA1c. Family history is excluded from the harmonized model because MCQ300C was dropped in 2021–2023. Diet and non-comparable physical activity questionnaires need separate harmonization. Blood pressure and laboratory assay protocols differ by cycle.
+
+Optuna TPE performs bounded **nested** training-only tuning of histogram gradient boosting, CatBoost, XGBoost and LightGBM; cross-fitted predictions train a regularized logistic stacking model. Extra Trees and spline logistic regression are included. Optional CPU FT-style feature transformer and autoencoder/logistic baselines train within each fold, without pretrained weights. Independent development subsets calibrate probabilities, select thresholds and estimate split-conformal prediction sets. The report evaluates discrimination, classification, subgroup metrics, empirical prediction-set coverage, abstention proxies and missing-feature-block stress. Conformal coverage is not guaranteed under temporal shift or complex survey sampling.
+
+2015–2016 remains development. 2013–2014 is an earlier, previously unused historical holdout (not prospective validation); 2021–2023 is exploratory reuse. No claim of improved performance until successful execution, and no claim of clinical validity. See [protocol v3](docs/nhanes-v3.md).
+
+```sh
+python -m pip install -e ".[research,boosting,advanced,dev]"
+python -m biomarker_modeling.nhanes_v3 --trials 3
+# Optional local neural models: install the neural extra (CPU wheel recommended).
+python -m biomarker_modeling.nhanes_v3 --trials 3 --neural
+```
+
+[Automated v3 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v3.yml). Aggregate results only; the v2 measured results above remain the verified reference until v3 execution is inspected.
+
+### 22. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
