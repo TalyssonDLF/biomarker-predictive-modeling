@@ -398,7 +398,21 @@ python -m biomarker_modeling.nhanes_v3 --trials 3 --neural
 
 [Automated v3 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-v3.yml). Aggregate results only; the v2 measured results above remain the verified reference until v3 execution is inspected.
 
-### 22. References and citation
+### 22. Additional models and separate exploratory endpoints
+
+A separate [research extensions workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/nhanes-extensions.yml) compares Explainable Boosting Machine and TabNet against logistic regression and CatBoost on the expanded diabetes schema. It also evaluates family history in the comparable older cycles (2015–2016 fit and 2013–2014 historical test), with matched feature ablation. TabPFN has an optional **local checkpoint only** adapter; install a compatible package separately and provide a lawfully obtained checkpoint after reviewing its terms. No checkpoint is downloaded automatically or supplied; no TabPFN benchmark has been verified.
+
+Separate binary research endpoints use questionnaire reports of previously diagnosed hypertension (BPQ020), weak/failing kidneys (KIQ022), coronary heart disease (MCQ160C), and any liver condition (MCQ160L). These are not clinical diagnostic gold standards or incident disease prediction. A separate low-hemoglobin proxy (<13 g/dL) is evaluated only among adult recorded males with eligible diabetes-survey data, excluding all CBC predictors; this is not a clinical anemia diagnosis. All models use disjoint fit/calibration/threshold/conformal subsets, with 2013–2014 historical and 2021–2023 exploratory evaluations. Rare endpoints can be suppressed. See [extension protocol](docs/nhanes-extensions.md).
+
+```sh
+# Install CPU PyTorch first; then:
+python -m pip install -e ".[research,boosting,advanced,extensions,dev]"
+python -m biomarker_modeling.research_extensions
+```
+
+Results are aggregate-only and pending workflow verification. Dietary intake, harmonized physical activity beyond sitting, real longitudinal patient data and independent Brazilian clinical validation still require additional work and/or access authorization.
+
+### 23. References and citation
 
 - Collins et al. TRIPOD+AI, BMJ 2024;385:e078378. https://doi.org/10.1136/bmj-2023-078378
 - LOINC terminology: https://loinc.org/
