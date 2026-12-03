@@ -1,0 +1,45 @@
+name: V7a existing-endpoint accuracy optimization
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/accuracy_v7.py"
+      - "tests/test_accuracy_v7.py"
+      - ".github/workflows/accuracy-v7.yml"
+permissions:
+  contents: read
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [diabetes_fasting, diabetes_full, sepsis, readmission]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[research,boosting,advanced,dev]"
+      - run: python -m pytest tests/test_accuracy_v7.py
+      - if: matrix.task == 'sepsis'
+        run: |
+          mkdir -p data/accuracy-v7
+          for set in A B; do
+            aws s3 sync --no-sign-request --only-show-errors "s3://physionet-open/challenge-2019/1.0.0/training/training_set${set}/" "data/accuracy-v7/training_set${set}/"
+          done
+      - run: python -m biomarker_modeling.accuracy_v7 --task ${{ matrix.task }} --trials 12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v7a-${{ matrix.task }}-aggregate
+          path: artifacts/v7a/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/accuracy-v7

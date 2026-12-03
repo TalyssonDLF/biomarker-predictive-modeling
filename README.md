@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V6** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V7a** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -65,7 +65,7 @@ NHANES fasting and full cohorts are overlapping subsets, not additional particip
 
 ## Verified empirical results
 
-**Last verified: 2026-12-03 (runs completed 2026-12-02).** Results below are observed aggregate benchmarks from successful Actions logs, not clinical accuracy estimates. NHANES estimates are survey-weighted descriptive point estimates. ICU/UCI metrics are unweighted encounter-level estimates. Threshold-dependent metrics use development-selected balanced operating thresholds unless otherwise stated.
+**Last verified: 2026-12-03.** Results below are observed aggregate benchmarks from successful Actions logs, not clinical accuracy estimates. NHANES estimates are survey-weighted descriptive point estimates. ICU/UCI metrics are unweighted encounter-level estimates. Threshold-dependent metrics use development-selected balanced operating thresholds unless otherwise stated.
 
 ### Cross-sectional NHANES: diabetes history
 
@@ -198,6 +198,20 @@ Artifacts: [ICU24](https://github.com/TalyssonDLF/biomarker-predictive-modeling/
 
 [Automated V6 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/v6-research.yml). Initial [V6 run](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47099388575) failed before producing performance metrics: DeepSurv packed NumPy strides and sepsis ICULOS timeline assumptions. Corrections use contiguous float32 fields and exact recorded hour-12 eligibility with documented exclusions, plus regression tests. Corrected run pending verification; no new performance claim. Semi-supervised learning, licensed foundation weights and restricted clinical datasets remain pending.
 
+### V6 verified results (2026-12-03)
+
+[Successful V6 run](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47101493602). ICU C first-use test n=4,000: hybrid ROC-AUC 87.14%, tabular 87.11%, neural 84.83%. Paired hybrid-minus-tabular AUC +0.031 percentage points, 95% conditional interval -0.227 to +0.276 pp; no superiority established. Hybrid sensitivity 89.74%, specificity 66.56%, balanced accuracy 78.15%, AP 58.62%. Tabular balanced accuracy 79.05%. Abstention 327/4,000; accepted balanced accuracy 77.82%, not improved. [ICU report](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47101493602/artifacts/15716697049).
+
+Sepsis: 39,386 eligible records, B test n=19,468, 147 positive shifted labels at hour 12 (0.76%). Longitudinal CatBoost AUC 75.87%, balanced accuracy 68.65%, PPV 1.46%. No clinical six-hour forecast claim. [Sepsis report](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47101493602/artifacts/15717681356).
+
+Survival: 20,679 fit, 2015–16 test n=5,196. Cox mean dynamic AUC 88.22%, 12-month AUC 90.99%, IBS 0.01819; DeepSurv Harrell C 86.38%, mean dynamic AUC 88.05%, IBS 0.01824. These are unweighted censoring-aware metrics, not binary accuracy. [Survival report](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47101493602/artifacts/15716812902). Five tests passed in ICU/survival jobs, two passed and three optional skipped in sepsis.
+
+## V7a — Existing-endpoint accuracy optimization
+
+Scope frozen: no new endpoints or datasets. [Accuracy-first protocol](docs/accuracy-v7.md). Initial round: diabetes full and fasting, sepsis and readmission. Compare fixed OOF ensemble against development-only tuned CatBoost/XGBoost/LightGBM, 12 trials each, class-weight search, independent calibration and threshold selection (including F2 and precision at development sensitivity >=50%), matched paired intervals. All historical holdouts are exploratory reuse. Other existing endpoints retained for subsequent targeted improvements. Survival remains evaluated with censored metrics. Results pending.
+
+[Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/accuracy-v7.yml).
+
 ## Installation and reproducibility
 
 ```bash
@@ -326,8 +340,9 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | --- | --- |
 | Verified | Deterministic normalization, synthetic demo, NHANES V1–V4c, V5a public hospital outcome baselines |
 | Verified | V5b sequence models, expanded readmission, survival linkage and grouped bootstrap |
-| Implemented, pending CI | V6 hybrid ICU, sepsis, censored survival, OOD and paired stay bootstrap |
-| Planned | Semisupervised learning, formal survey survival analysis, clinical utility methodology, independent datasets |
+| Verified | V6 hybrid ICU, sepsis, censored survival, OOD and paired stay bootstrap |
+| Implemented, pending CI | V7a accuracy optimization for existing diabetes, sepsis and readmission |
+| Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |
 
