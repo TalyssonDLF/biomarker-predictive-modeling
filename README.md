@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V7a** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V7b** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -212,6 +212,27 @@ Scope frozen: no new endpoints or datasets. [Accuracy-first protocol](docs/accur
 
 [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/accuracy-v7.yml).
 
+### V7a verified results (2026-12-03)
+
+[Successful V7a workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47144267224), four jobs, two specific tests passed in each. Fixed ensemble selected on development OOF in all four configurations; tuning did not surpass earlier AUC records.
+
+| Configuration | V7a fixed ensemble AUC | Balanced accuracy | Test n |
+| --- | ---: | ---: | ---: |
+| Diabetes fasting, 2011–12 | 96.84% | 92.46% | 2,451 |
+| Diabetes full, 2011–12 | 95.77% | 89.55% | 4,929 |
+| Sepsis, B | 75.73% | 68.49% | 19,468 |
+| Readmission | 64.59% | 60.13% | 19,703 |
+
+Diabetes full tuned XGBoost balanced accuracy improved 86.72% to 89.14% (2003) and 86.45% to 89.11% (2005) versus matched fixed ensemble; paired approximate intervals +0.89 to +4.71 pp and +0.62 to +4.80 pp. In 2011 it fell to 88.82%. Fasting fixed ensemble high-precision operating point in 2011: PPV 92.52%, sensitivity 41.56%; not a general improvement. Sepsis tuned CatBoost AUC 68.08% vs fixed 75.73%; paired interval -11.26 to -3.55 pp. Readmission tuned candidates did not surpass fixed ensemble AUC. All are exploratory reused cohorts, not clinical validation.
+
+Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47144267224/artifacts/15746187042), [full](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47144267224/artifacts/15746810242), [sepsis](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47144267224/artifacts/15746371273), [readmission](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47144267224/artifacts/15747130450).
+
+## V7b — Feature Intelligence Engine
+
+[Protocol](docs/feature-v7b.md). No new datasets or endpoints. Matched V7a fixed comparator, prespecified transformations and interactions, grouped stable feature selection inside each OOF training fold, adaptive top-six convex ensemble, regularized second-level stacking, masked-feature self-supervised representation and TabM. Development-frozen risk-coverage thresholds and aggregate error audits with small-group suppression. Paired intervals on identical test cohorts. No outcome-driven test tuning, no clinical claims. Results pending.
+
+[Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/feature-v7b.yml). Local: install CPU PyTorch, `pip install -e ".[research,boosting,advanced,dev,tabm]"`, then `python -m biomarker_modeling.feature_v7b --task diabetes_fasting --neural`. Other tasks: diabetes_full, sepsis, readmission. Foundation-model checkpoints remain a blocker; remaining existing endpoints are not modified.
+
 ## Installation and reproducibility
 
 ```bash
@@ -341,7 +362,8 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | Verified | Deterministic normalization, synthetic demo, NHANES V1–V4c, V5a public hospital outcome baselines |
 | Verified | V5b sequence models, expanded readmission, survival linkage and grouped bootstrap |
 | Verified | V6 hybrid ICU, sepsis, censored survival, OOD and paired stay bootstrap |
-| Implemented, pending CI | V7a accuracy optimization for existing diabetes, sepsis and readmission |
+| Verified | V7a accuracy optimization for existing diabetes, sepsis and readmission |
+| Implemented, pending CI | V7b feature engineering, stability selection, adaptive ensemble, masked reconstruction, risk-coverage |
 | Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |

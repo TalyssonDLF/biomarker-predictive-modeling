@@ -1,0 +1,47 @@
+name: V7b feature intelligence and adaptive ensembles
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/feature_v7b.py"
+      - "src/biomarker_modeling/masked_features.py"
+      - "tests/test_feature_v7b.py"
+      - ".github/workflows/feature-v7b.yml"
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [diabetes_full, diabetes_fasting, sepsis, readmission]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "torch>=2.5,<3" --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[research,boosting,advanced,dev,tabm]"
+      - run: python -m pytest tests/test_accuracy_v7.py tests/test_feature_v7b.py
+      - if: matrix.task == 'sepsis'
+        run: |
+          mkdir -p data/feature-v7b
+          for set in A B; do
+            aws s3 sync --no-sign-request --only-show-errors "s3://physionet-open/challenge-2019/1.0.0/training/training_set${set}/" "data/feature-v7b/training_set${set}/"
+          done
+      - run: python -m biomarker_modeling.feature_v7b --task ${{ matrix.task }} --neural
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v7b-${{ matrix.task }}-aggregate
+          path: artifacts/v7b/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/feature-v7b
