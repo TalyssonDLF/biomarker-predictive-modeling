@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V7d.1** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V7e** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -57,7 +57,7 @@ No general patient-document upload or real-model clinical API is provided. Publi
 | PhysioNet Challenge 2012 A/B | 8,000 ICU stays; 4,000 test | In-hospital death in stays of at least 48h | V5a verified |
 | UCI Diabetes 130-US Hospitals | 101,766 published encounters before eligibility; 49,247 fit and 19,703 test in V5a | Recorded readmission <30 days after discharge | V5a verified |
 | CDC 2019 Linked Mortality | Public NHANES linkage, follow-up through 2019 | All-cause mortality within 60 months, time-to-event | V5b verified |
-| PhysioNet Sepsis 2019 | 40,336 published records, A/B | Shifted sepsis label at 12h | V6 pending |
+| PhysioNet Sepsis 2019 | 40,336 published records, A/B | Shifted sepsis label at 12h | V6 and V7d.1 verified |
 | MIMIC-IV demo | 100 patients published | Future adapter development | Planned |
 | MIMIC-IV / eICU / UK Biobank | Restricted or application-based access | Future independent research | Authorization required |
 
@@ -296,6 +296,25 @@ Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modelin
 
 [Protocol](docs/precision-v7d1.md). Preserve V7d original. Fit-only residual feature mask to address sparse-column binning failure; compare six hard-weight strengths (0, 0.5, 1, 2, 4, 8) and four residual strengths (0.25, 0.5, 0.75, 1). Corrected V7d legacy convex/Bayesian controls, 80-trial two-seed stability-penalized simplex search, convex and single-model candidates. Direct paired bootstrap intervals for hard mining, residual and ensemble ablations. Same cohorts and endpoints; historical exploratory test reuse. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/precision-v7d1.yml), results pending.
 
+### V7d.1 verified results (2026-12-03)
+
+[Successful workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47177498862); all four jobs and ten specific tests per job passed, core CI passed. Residual sparse-column repair resolved sepsis execution.
+
+| Configuration | Fixed AUC | Best V7d.1 AUC | Development-selected AUC |
+| --- | ---: | ---: | ---: |
+| Diabetes fasting 2011–12 | 96.8388% | 96.9636% | 96.9329% |
+| Diabetes full 2011–12 | 95.7679% | 95.7679% | 95.7513% |
+| Sepsis B | 75.7345% | 75.7345% | 74.5414% |
+| Readmission | 64.5893% | **64.8021%** | 64.8021% |
+
+Fasting historical V7d 96.9857% remains higher. V7d.1 stable Bayesian AUC 96.9636%; paired delta vs fixed +0.1248 pp (95% interval +0.0182 to +0.2596 pp), vs corrected legacy Bayesian interval -0.0087 to +0.0725 pp. Hard strength 4 had highest individual CatBoost AUC 96.8753% in fasting 2011; all direct hard-mining AUC intervals cross zero. Strength 8 performed worse. Legacy fasting Bayesian reproduced at 96.9333%, not bitwise identical to V7d. Readmission stable Bayesian achieved new observed record 64.8021%, balanced accuracy 60.23%, AP 21.43%, PPV 16.51%; paired interval vs fixed +0.0810 to +0.3367 pp, vs legacy Bayesian crosses zero. Sepsis adaptive V7b 76.96% remains historical best, severe imbalance unresolved. All comparisons exploratory, no independent clinical validation.
+
+Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47177498862/artifacts/15762670886), [full](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47177498862/artifacts/15762931164), [sepsis](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47177498862/artifacts/15762573902), [readmission](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47177498862/artifacts/15761254786).
+
+## V7e — Ranking & Explainable Intelligence
+
+[Protocol](docs/ranking-v7e.md): additive spline GAM with fold-local scaling and matched quantile transformation, EBM main effects vs five interactions, frozen OOF empirical ranks, pairwise ranking loss, correlation-regularized simplex weights and low-margin uncertainty gate. Eleven existing binary configurations including five previously studied NHANES endpoints, ICU48 and fixed 60-month mortality; no new data or outcomes. Censoring-aware survival protocol unchanged. Historical test reuse, exploratory only. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/ranking-v7e.yml), results pending.
+
 ## Installation and reproducibility
 
 ```bash
@@ -413,7 +432,7 @@ Controlled PDF extraction preserves row coordinates and hashes; OCR confidence i
 | V5 hospital research | `external_research.py`, `temporal_icu.py`, `advanced_readmission.py` |
 | V5 mortality linkage | `linked_mortality.py` |
 | V6 | `hybrid_icu.py`, `sepsis_research.py`, `survival_v6.py`, `deep_survival.py` |
-| V7 accuracy research | `accuracy_v7.py`, `feature_v7b.py`, `experts_v7c.py`, `precision_v7d.py`, `precision_v7d1.py` |
+| V7 accuracy research | `accuracy_v7.py`, `feature_v7b.py`, `experts_v7c.py`, `precision_v7d.py`, `precision_v7d1.py`, `ranking_v7e.py` |
 | Tests and CI | `tests/`, `.github/workflows/` |
 | Protocols | `docs/`, `CITATION.cff` |
 
@@ -430,7 +449,8 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | Verified | V7b feature engineering, stability selection, adaptive ensemble, masked reconstruction, risk-coverage |
 | Verified | V7c nested selection, availability experts, multiseed ensembles and calibration |
 | Partially verified | V7d hard-example mining, residual correction, focal-loss ablation, Bayesian mixtures (sepsis failed) |
-| Implemented, pending CI | V7d.1 residual repair, strength ablation and stability-penalized mixture |
+| Verified | V7d.1 residual repair, strength ablation and stability-penalized mixture |
+| Implemented, pending CI | V7e rank ensemble, GAM/EBM, quantile ablation and uncertainty region mixture |
 | Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |

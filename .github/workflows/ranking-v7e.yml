@@ -1,0 +1,49 @@
+name: V7e ranking and explainable intelligence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/ranking_v7e.py"
+      - "tests/test_ranking_v7e.py"
+      - ".github/workflows/ranking-v7e.yml"
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [diabetes_full, diabetes_fasting, sepsis, readmission, hypertension_history, weak_failing_kidneys_history, coronary_heart_disease_history, liver_condition_history, low_hemoglobin_proxy_males, icu48, mortality60]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: matrix.task == 'icu48'
+        run: python -m pip install "torch>=2.5,<3" --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[research,boosting,advanced,dev]" "interpret-core>=0.6,<1"
+      - if: matrix.task == 'mortality60'
+        run: python -m pip install "lifelines>=0.30,<1"
+      - run: python -m pytest tests/test_ranking_v7e.py
+      - if: matrix.task == 'sepsis'
+        run: |
+          mkdir -p data/ranking-v7e
+          for set in A B; do
+            aws s3 sync --no-sign-request --only-show-errors "s3://physionet-open/challenge-2019/1.0.0/training/training_set${set}/" "data/ranking-v7e/training_set${set}/"
+          done
+      - run: python -m biomarker_modeling.ranking_v7e --task ${{ matrix.task }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v7e-${{ matrix.task }}-aggregate
+          path: artifacts/v7e/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/ranking-v7e
