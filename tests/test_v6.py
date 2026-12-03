@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 pd=pytest.importorskip("pandas")
 pytest.importorskip("optuna")
-from biomarker_modeling.sepsis_research import extract,SERIES,STATIC
+from biomarker_modeling.sepsis_research import extract,SERIES,STATIC,IneligibleTimeline
 
 def test_sepsis_landmark_and_no_future():
     f=pd.DataFrame({k:np.arange(15,dtype=float) for k in SERIES+STATIC})
@@ -34,3 +34,26 @@ def test_survival_target_and_deepsurv():
     m=DeepSurv(epochs=2).fit(np.arange(8).reshape(4,2)/8,y)
     for fn in m.predict_survival_function(np.zeros((2,2))):
         p=fn(np.array([1.,10.,30.]));assert np.all(np.diff(p)<=0) and np.all((p>=0)&(p<=1))
+
+
+def test_sepsis_clock_offsets_gaps_and_landmark_exclusions():
+    f=pd.DataFrame({k:np.arange(6,dtype=float) for k in SERIES+STATIC})
+    f["ICULOS"]=[4,7,9,12,13,14];f["SepsisLabel"]=[0,0,0,1,1,1]
+    r=extract(f,"offset")
+    assert r["HR_last"]==3 and r["HR_count"]==4 and r["label"]==1
+    assert extract(f.iloc[:3],"short") is None
+    with pytest.raises(IneligibleTimeline,match="landmark_unavailable"):
+        extract(f.drop(index=3),"missing")
+    with pytest.raises(IneligibleTimeline,match="duplicate_landmark"):
+        extract(f.assign(ICULOS=[4,7,9,12,12,14]),"duplicate")
+    with pytest.raises(IneligibleTimeline,match="invalid_prefix_clock"):
+        extract(f.assign(ICULOS=[4,9,7,12,13,14]),"unordered")
+
+
+def test_survival_breslow_ties_against_manual_risk_sets():
+    torch=pytest.importorskip("torch")
+    from biomarker_modeling.deep_survival import breslow_loss
+    risk=np.array([.1,.2,.3,.4]);event=np.array([1.,1.,0.,1.]);time=np.array([5.,5.,9.,20.])
+    expected=-sum(risk[i]-np.log(np.exp(risk[time>=time[i]]).sum()) for i in range(4) if event[i])/event.sum()
+    got=breslow_loss(torch.tensor(risk),torch.tensor(event),torch.tensor(time))
+    assert np.isclose(got.item(),expected)

@@ -17,7 +17,12 @@ class DeepSurv:
         self.epochs=epochs;self.seed=seed
     def fit(self,x,y):
         torch.manual_seed(self.seed);torch.set_num_threads(1)
-        a=torch.tensor(x,dtype=torch.float32);e=torch.tensor(y["event"].astype(float),dtype=torch.float32);t=torch.tensor(y["time"],dtype=torch.float32)
+        # Packed structured fields can have incompatible strides.
+        a=torch.from_numpy(np.ascontiguousarray(x,dtype=np.float32))
+        e=torch.from_numpy(np.ascontiguousarray(y["event"],dtype=np.float32))
+        t=torch.from_numpy(np.ascontiguousarray(y["time"],dtype=np.float32))
+        if not torch.isfinite(a).all() or not torch.isfinite(t).all() or e.sum()==0:
+            raise ValueError("Invalid survival training data")
         self.model=nn.Sequential(nn.Linear(a.shape[1],32),nn.ReLU(),nn.Dropout(.1),nn.Linear(32,16),nn.ReLU(),nn.Linear(16,1))
         opt=torch.optim.AdamW(self.model.parameters(),lr=.003,weight_decay=.01)
         for _ in range(self.epochs):

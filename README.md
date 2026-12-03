@@ -196,7 +196,7 @@ Artifacts: [ICU24](https://github.com/TalyssonDLF/biomarker-predictive-modeling/
 
 [Protocol V6](docs/research-v6.md) — implemented, execution pending. A/B development and first-use PhysioNet 2012 C holdout after freezing hybrid tabular/sequence OOF ensemble, static covariates in neural branch, paired stay-bootstrap AUC intervals, experimental OOD and selective abstention. New PhysioNet 2019 A/B fixed 12h shifted-label sepsis research, not official challenge utility or verified six-hour incident forecast. Censored survival: Cox, random survival forest, gradient boosting survival, DeepSurv-style neural Cox, IPCW concordance, time-dependent AUC and integrated Brier (12–36 months). All experiments export aggregate only.
 
-[Automated V6 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/v6-research.yml). No new performance claim until successful verification. Semi-supervised learning, licensed foundation weights and restricted clinical datasets remain pending.
+[Automated V6 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/v6-research.yml). Initial [V6 run](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47099388575) failed before producing performance metrics: DeepSurv packed NumPy strides and sepsis ICULOS timeline assumptions. Corrections use contiguous float32 fields and exact recorded hour-12 eligibility with documented exclusions, plus regression tests. Corrected run pending verification; no new performance claim. Semi-supervised learning, licensed foundation weights and restricted clinical datasets remain pending.
 
 ## Installation and reproducibility
 
