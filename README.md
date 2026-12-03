@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V7d** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V7d.1** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -275,6 +275,27 @@ Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modelin
 
 [Protocol](docs/precision-v7d.md): bounded class-normalized hard-example weights from inner OOF, matched uniform-weight CatBoost control, half-strength additive probability residual model, matched BCE/focal-loss MLP, convex and Bayesian simplex ensemble search, aggregate high-confidence label disagreement audit without relabeling. Outer grouped folds hold out refinement validation rows; pooled OOF reference weights make meta-search development scores optimistic. Champion selected in separate calibration partition, frozen before test evaluation. Same four configurations and historical tests, no new outcomes or data. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/precision-v7d.yml), results pending.
 
+### V7d verified partial results (2026-12-03)
+
+[Workflow 47171260068](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47171260068) completed with three successful jobs and one failure (sepsis residual HGB binning). Seven specific tests passed in each job; core CI passed. No V7d sepsis metric.
+
+| Configuration | Fixed AUC | Best V7d observed AUC | Development-selected Bayesian AUC |
+| --- | ---: | ---: | ---: |
+| Diabetes fasting 2011–12 | 96.8388% | **96.9857%** | 96.9857% |
+| Diabetes full 2011–12 | 95.7679% | 95.7679% | 95.7416% |
+| Readmission | 64.5893% | **64.7947%** | 64.7378% |
+| Sepsis B | — | Not completed | — |
+
+Fasting Bayesian new historical observed record (V4c 96.8963%); paired delta vs fixed +0.1469 pp (approximate 95% interval +0.0595 to +0.2629 pp). AP 84.54%, balanced accuracy 91.62%, sensitivity 91.38%, PPV 53.68%; not general superiority or significant improvement versus V4c. Hard mining AUC exceeds matched uniform CatBoost in all three fasting cycles: 94.91 vs 94.50%, 96.51 vs 96.38%, 96.93 vs 96.79%. Direct paired comparison not yet computed.
+
+Readmission convex refined ensemble 64.7947% AUC vs prior historical best 64.6882%; paired delta vs fixed +0.2054 pp, conditional interval +0.0095 to +0.3822 pp. Bayesian development champion 64.7378%, interval +0.0342 to +0.2572 pp vs fixed. Convex balanced accuracy 60.51%, sensitivity 56.56%, PPV 17.07%. False positives 6,201 vs 6,868 fixed, false negatives 980 vs 911. Historical observed test winner is not the development champion. Focal loss did not improve AUC in the three completed configurations. All historical evaluations exploratory, not clinical validation.
+
+Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47171260068/artifacts/15758737323), [full](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47171260068/artifacts/15759780170), [readmission](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47171260068/artifacts/15760545378).
+
+## V7d.1 — Strength optimization and residual repair
+
+[Protocol](docs/precision-v7d1.md). Preserve V7d original. Fit-only residual feature mask to address sparse-column binning failure; compare six hard-weight strengths (0, 0.5, 1, 2, 4, 8) and four residual strengths (0.25, 0.5, 0.75, 1). Corrected V7d legacy convex/Bayesian controls, 80-trial two-seed stability-penalized simplex search, convex and single-model candidates. Direct paired bootstrap intervals for hard mining, residual and ensemble ablations. Same cohorts and endpoints; historical exploratory test reuse. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/precision-v7d1.yml), results pending.
+
 ## Installation and reproducibility
 
 ```bash
@@ -392,6 +413,7 @@ Controlled PDF extraction preserves row coordinates and hashes; OCR confidence i
 | V5 hospital research | `external_research.py`, `temporal_icu.py`, `advanced_readmission.py` |
 | V5 mortality linkage | `linked_mortality.py` |
 | V6 | `hybrid_icu.py`, `sepsis_research.py`, `survival_v6.py`, `deep_survival.py` |
+| V7 accuracy research | `accuracy_v7.py`, `feature_v7b.py`, `experts_v7c.py`, `precision_v7d.py`, `precision_v7d1.py` |
 | Tests and CI | `tests/`, `.github/workflows/` |
 | Protocols | `docs/`, `CITATION.cff` |
 
@@ -407,7 +429,8 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | Verified | V7a accuracy optimization for existing diabetes, sepsis and readmission |
 | Verified | V7b feature engineering, stability selection, adaptive ensemble, masked reconstruction, risk-coverage |
 | Verified | V7c nested selection, availability experts, multiseed ensembles and calibration |
-| Implemented, pending CI | V7d hard-example mining, residual correction, focal-loss ablation, Bayesian mixtures |
+| Partially verified | V7d hard-example mining, residual correction, focal-loss ablation, Bayesian mixtures (sepsis failed) |
+| Implemented, pending CI | V7d.1 residual repair, strength ablation and stability-penalized mixture |
 | Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |
