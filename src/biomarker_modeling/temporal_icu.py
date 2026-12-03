@@ -57,7 +57,7 @@ class SequenceScaler:
 
 class TemporalNet(nn.Module):
     def __init__(self,name,d,hidden=48):
-        super().__init__();self.name=name
+        super().__init__();self.name=name;self.hidden=hidden
         self.head=nn.Linear(hidden,1)
         if name=="grud":
             self.dx=nn.Linear(d,d);self.dh=nn.Linear(d,hidden);self.cell=nn.GRUCell(2*d,hidden)
@@ -75,7 +75,7 @@ class TemporalNet(nn.Module):
     def forward(self,x):
         v,m,d=x.unbind(-1)
         if self.name=="grud":
-            h=x.new_zeros(x.shape[0],self.head.in_features);last=x.new_zeros(v.shape[0],v.shape[2])
+            h=x.new_zeros(x.shape[0],self.hidden);last=x.new_zeros(v.shape[0],v.shape[2])
             for t in range(v.shape[1]):
                 decay=torch.exp(-torch.relu(self.dx(d[:,t])))
                 h=h*torch.exp(-torch.relu(self.dh(d[:,t])))
