@@ -83,7 +83,9 @@ def stable_select(x,y,groups,fraction=.65):
     """Stability across grouped training subsets; impurity ranks are not causal."""
     n=x.shape[1];ranks=[];hits=[]
     if n<=2:return np.arange(n),np.ones(n)
-    folds=StratifiedGroupKFold(3,shuffle=True,random_state=SEED).split(x,y,groups)
+    n_groups=len(np.unique(groups))
+    if n_groups<2:raise ValueError("Selection needs at least two independent groups")
+    folds=StratifiedGroupKFold(min(3,n_groups),shuffle=True,random_state=SEED).split(x,y,groups)
     count=max(2,min(n,int(np.ceil(n*fraction))))
     for ix,_ in folds:
         a=x[ix];valid=np.array([np.unique(c[np.isfinite(c)]).size>=2 for c in a.T])

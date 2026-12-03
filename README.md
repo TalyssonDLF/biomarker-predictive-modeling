@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V7b** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V7c** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -233,6 +233,27 @@ Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modelin
 
 [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/feature-v7b.yml). Local: install CPU PyTorch, `pip install -e ".[research,boosting,advanced,dev,tabm]"`, then `python -m biomarker_modeling.feature_v7b --task diabetes_fasting --neural`. Other tasks: diabetes_full, sepsis, readmission. Foundation-model checkpoints remain a blocker; remaining existing endpoints are not modified.
 
+### V7b verified results (2026-12-03)
+
+[Successful workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47149616713); all four jobs passed six specific tests. Best observed candidates on previously inspected test cohorts:
+
+| Configuration | Matched fixed AUC | Best V7b observed AUC |
+| --- | ---: | ---: |
+| Diabetes fasting, 2011–12 | 96.84% | 96.84% |
+| Diabetes full, 2011–12 | 95.77% | 95.78% |
+| Sepsis B | 75.73% | 76.96% |
+| Readmission | 64.59% | 64.59% |
+
+Fasting engineered ensemble in 2005–06 improved matched AUC 96.06% to 96.38%, approximate paired 95% interval +0.01 to +0.72 pp. In 2011–12 the historical 96.90% record remains unchanged. Selected fasting ensemble accepted 85.33% weighted coverage in 2011–12, conditional balanced accuracy 94.94%, sensitivity 96.10%; whole-cohort balanced accuracy 91.90%. Not equivalent to full-cohort improvement or clinical safety.
+
+Sepsis adaptive ensemble AUC 76.96% (prior historical 75.87%), paired improvement vs fixed +1.22 pp, conditional 95% interval +0.22 to +2.44 pp. AP 3.38%, PPV 1.27%, balanced accuracy 67.46%. Development-selected masked autoencoder achieved only 65.63% AUC on B; test winner is not the prespecified champion. Severe class imbalance and transfer remain unresolved. Readmission selected schema reduced 173 expanded features to 113; balanced accuracy 60.42% vs 60.13%, interval crosses zero.
+
+Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47149616713/artifacts/15748733828), [full](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47149616713/artifacts/15748053470), [sepsis](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47149616713/artifacts/15749392654), [readmission](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47149616713/artifacts/15750945766).
+
+## V7c — Adaptive Mixture of Experts
+
+[Protocol](docs/experts-v7c.md): nested grouped selection, stability-penalized candidate scoring, original/engineered/selected block ablation, top-three convex ensemble, three-seed final fits, development-only sigmoid/isotonic/beta calibration comparison. Availability experts for diabetes exclude unavailable glycemic blocks and recalculate derived features from remaining columns; natural routing and masked-block stress evaluation. Fixed-schema paired intervals; router descriptive. Same existing outcomes and cohorts. No new clinical claims. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/experts-v7c.yml), results pending.
+
 ## Installation and reproducibility
 
 ```bash
@@ -363,7 +384,8 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | Verified | V5b sequence models, expanded readmission, survival linkage and grouped bootstrap |
 | Verified | V6 hybrid ICU, sepsis, censored survival, OOD and paired stay bootstrap |
 | Verified | V7a accuracy optimization for existing diabetes, sepsis and readmission |
-| Implemented, pending CI | V7b feature engineering, stability selection, adaptive ensemble, masked reconstruction, risk-coverage |
+| Verified | V7b feature engineering, stability selection, adaptive ensemble, masked reconstruction, risk-coverage |
+| Implemented, pending CI | V7c nested selection, availability experts, multiseed ensembles and calibration |
 | Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |

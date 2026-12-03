@@ -1,0 +1,45 @@
+name: V7c nested stability and availability experts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/experts_v7c.py"
+      - "tests/test_experts_v7c.py"
+      - ".github/workflows/experts-v7c.yml"
+permissions:
+  contents: read
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [diabetes_full, diabetes_fasting, sepsis, readmission]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[research,boosting,advanced,dev]"
+      - run: python -m pytest tests/test_accuracy_v7.py tests/test_feature_v7b.py tests/test_experts_v7c.py
+      - if: matrix.task == 'sepsis'
+        run: |
+          mkdir -p data/experts-v7c
+          for set in A B; do
+            aws s3 sync --no-sign-request --only-show-errors "s3://physionet-open/challenge-2019/1.0.0/training/training_set${set}/" "data/experts-v7c/training_set${set}/"
+          done
+      - run: python -m biomarker_modeling.experts_v7c --task ${{ matrix.task }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v7c-${{ matrix.task }}-aggregate
+          path: artifacts/v7c/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/experts-v7c
