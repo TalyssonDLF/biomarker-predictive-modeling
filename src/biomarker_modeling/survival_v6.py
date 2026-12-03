@@ -32,6 +32,9 @@ def fit_models(train,extended=True):
     models={"cox":CoxPHSurvivalAnalysis(alpha=.1)}
     if extended:models.update(random_survival_forest=RandomSurvivalForest(n_estimators=100,min_samples_leaf=20,max_features="sqrt",max_depth=9,n_jobs=1,random_state=42),
         gradient_boosting_survival=GradientBoostingSurvivalAnalysis(n_estimators=150,max_depth=2,learning_rate=.05,random_state=42))
+    if extended:
+        from .deep_survival import DeepSurv
+        models["deep_surv"]=DeepSurv()
     for m in models.values():m.fit(a[:,keep],yt)
     return models,x,yt
 

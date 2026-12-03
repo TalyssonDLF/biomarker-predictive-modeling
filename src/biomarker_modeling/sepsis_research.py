@@ -36,18 +36,29 @@ def extract(frame,record_id,hour=LANDMARK):
 def load(which,cache):
     if which not in ("A","B"):raise ValueError("Invalid source")
     filename="training_set"+which+".zip"
-    raw,src=download(BASE+filename,cache,filename,limit=80_000_000)
     rows=[];ids=set();excluded=0
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        for m in z.infolist():
-            if m.is_dir() or not m.filename.endswith(".psv"):continue
-            if m.file_size>5_000_000:raise ValueError("Unexpected record size")
-            key=Path(m.filename).stem
-            if key in ids:raise ValueError("Duplicate subject")
-            ids.add(key)
-            with z.open(m) as h:row=extract(pd.read_csv(h,sep="|"),key)
-            if row is None:excluded+=1
-            else:rows.append(row)
+    def consume(key,data):
+        nonlocal excluded
+        if key in ids:raise ValueError("Duplicate subject")
+        if len(data)>5_000_000:raise ValueError("Unexpected record size")
+        ids.add(key);row=extract(pd.read_csv(io.BytesIO(data),sep="|"),key)
+        if row is None:excluded+=1
+        else:rows.append(row)
+    folder=cache/("training_set"+which)
+    if folder.is_dir():
+        import hashlib
+        digest=hashlib.sha256()
+        for path in sorted(folder.rglob("*.psv")):
+            data=path.read_bytes();digest.update(path.relative_to(folder).as_posix().encode()+b"\\0"+hashlib.sha256(data).digest())
+            consume(path.stem,data)
+        src={"url":"s3://physionet-open/challenge-2019/1.0.0/training/training_set"+which+"/","manifest_sha256":digest.hexdigest()}
+    else:
+        raw,src=download(BASE+filename,cache,filename,limit=80_000_000)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            for m in z.infolist():
+                if m.is_dir() or not m.filename.endswith(".psv"):continue
+                if m.file_size>5_000_000:raise ValueError("Unexpected record size")
+                consume(Path(m.filename).stem,z.read(m))
     expected={"A":20336,"B":20000}[which]
     if len(ids)!=expected:raise ValueError(f"Unexpected source count {which}: {len(ids)}")
     return pd.DataFrame(rows),src,{"published_records":len(ids),"short_records_excluded":excluded,"eligible":len(rows)}

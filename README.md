@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V5b** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V6** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -13,6 +13,7 @@ Research protocol **V5b** | Python package **0.6.0** | Python 3.11+ | [GitHub Ac
 - [Data and endpoints](#data-and-endpoints)
 - [Verified empirical results](#verified-empirical-results)
 - [V5b research protocol](#v5b-research-protocol)
+- [V6 research protocol](#v6-research-protocol)
 - [Installation and reproducibility](#installation-and-reproducibility)
 - [Technical design](#technical-design)
 - [Validation and limitations](#validation-and-limitations)
@@ -55,7 +56,8 @@ No general patient-document upload or real-model clinical API is provided. Publi
 | NHANES, 2003–2023 | 45,526 eligible participants across nine cycles in V4b | Prior self-reported professional diabetes diagnosis; separate historical condition models | V4c verified |
 | PhysioNet Challenge 2012 A/B | 8,000 ICU stays; 4,000 test | In-hospital death in stays of at least 48h | V5a verified |
 | UCI Diabetes 130-US Hospitals | 101,766 published encounters before eligibility; 49,247 fit and 19,703 test in V5a | Recorded readmission <30 days after discharge | V5a verified |
-| CDC 2019 Linked Mortality | Public NHANES linkage, follow-up through 2019 | All-cause mortality within 60 months, time-to-event | V5b implementation; pending execution |
+| CDC 2019 Linked Mortality | Public NHANES linkage, follow-up through 2019 | All-cause mortality within 60 months, time-to-event | V5b verified |
+| PhysioNet Sepsis 2019 | 40,336 published records, A/B | Shifted sepsis label at 12h | V6 pending |
 | MIMIC-IV demo | 100 patients published | Future adapter development | Planned |
 | MIMIC-IV / eICU / UK Biobank | Restricted or application-based access | Future independent research | Authorization required |
 
@@ -63,7 +65,7 @@ NHANES fasting and full cohorts are overlapping subsets, not additional particip
 
 ## Verified empirical results
 
-**Last verified: 2026-12-02.** Results below are observed aggregate benchmarks from successful Actions logs, not clinical accuracy estimates. NHANES estimates are survey-weighted descriptive point estimates. ICU/UCI metrics are unweighted encounter-level estimates. Threshold-dependent metrics use development-selected balanced operating thresholds unless otherwise stated.
+**Last verified: 2026-12-03 (runs completed 2026-12-02).** Results below are observed aggregate benchmarks from successful Actions logs, not clinical accuracy estimates. NHANES estimates are survey-weighted descriptive point estimates. ICU/UCI metrics are unweighted encounter-level estimates. Threshold-dependent metrics use development-selected balanced operating thresholds unless otherwise stated.
 
 ### Cross-sectional NHANES: diabetes history
 
@@ -163,14 +165,38 @@ The corrected V5a passed five tests in each matrix job and core CI. Historical f
 
 ## V5b research protocol
 
-**Implemented code; execution and performance pending.** See [V5b protocol](docs/research-v5b.md).
+**Verified execution.** See [V5b protocol](docs/research-v5b.md).
 
 - ICU: hourly sequence tensors with observation masks, time-since-measurement and training-only scaling; LSTM, GRU-D-style learned decay, causal TCN, and TFT-inspired gated recurrent attention encoder (not the complete original forecasting TFT). Compare 24h/48h, include an independent tabular reference. No new clinical holdout; B is reused, C remains untouched.
 - UCI: prespecified ICD-9 chapter proxies, medications/statuses, admission source/type, specialty, utilization and interactions; TabM comparator. Reuse identical patient-grouped split. These are discharge-time features, not admission-time predictors.
 - Linked mortality: parse public fixed-width 2019 LMF, join by SEQN, exclude ineligible records; development 2005–12, test 2013–14 for this endpoint. Penalized Cox model with right censoring and 60-month truncation, compare CatBoost fixed-horizon classifier. Harrell C-index, fixed-horizon metrics on known outcomes, explicit early-censor exclusion counts. No IPCW or clinical deployment simulation.
 - Conditional grouped bootstrap: 200 percentile replicates for AUC, AP, Brier and balanced accuracy on ICU stay and UCI patient groups. Not an independent external validation, not paired superiority intervals or a full survey variance estimator.
 
-[New V5b workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/v5b-research.yml): ICU 24h, ICU 48h, readmission and mortality are independent jobs. Results pending; no claimed V5b performance.
+[New V5b workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/v5b-research.yml): ICU 24h, ICU 48h, readmission and mortality are independent jobs. All four jobs completed successfully; see results below.
+
+### V5b verified results
+
+[Successful V5b run](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46952611407), nine tests passed for PyTorch jobs, eight passed and one temporal test skipped in mortality. Temporal test B reused, n=4,000; sequence-only models omit static covariates included in tabular comparison.
+
+| Model | 24h ROC-AUC | 48h ROC-AUC |
+| --- | ---: | ---: |
+| LSTM | 76.93% | 80.62% |
+| GRU-D variant | 75.14% | 78.51% |
+| TCN | 66.40% | 78.66% |
+| TFT-inspired | 74.50% | 76.86% |
+| Best V5a tabular ensemble | 83.20% | 86.34% |
+
+Advanced UCI: same 19,703 test encounters, best weighted stack AUC 64.69%, balanced accuracy 60.00%, versus 63.67%/59.42% previous bests. Modest discrimination.
+
+Linked mortality 2013–14: 5,356 known five-year outcomes, 336 events, 36 early-censored excluded. Cox weighted AUC 83.43%, Harrell C 83.31%; CatBoost weighted AUC 85.27%, unweighted AUC 86.56%, balanced accuracy 78.51%, AP 38.55%, Brier 0.04052. Distinct metrics, not clinical accuracy.
+
+Artifacts: [ICU24](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46952611407/artifacts/15645925885), [ICU48](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46952611407/artifacts/15645219086), [UCI](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46952611407/artifacts/15645136390), [mortality](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/46952611407/artifacts/15644891374). Bootstrap bounds not reviewed.
+
+## V6 research protocol
+
+[Protocol V6](docs/research-v6.md) — implemented, execution pending. A/B development and first-use PhysioNet 2012 C holdout after freezing hybrid tabular/sequence OOF ensemble, static covariates in neural branch, paired stay-bootstrap AUC intervals, experimental OOD and selective abstention. New PhysioNet 2019 A/B fixed 12h shifted-label sepsis research, not official challenge utility or verified six-hour incident forecast. Censored survival: Cox, random survival forest, gradient boosting survival, DeepSurv-style neural Cox, IPCW concordance, time-dependent AUC and integrated Brier (12–36 months). All experiments export aggregate only.
+
+[Automated V6 workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/v6-research.yml). No new performance claim until successful verification. Semi-supervised learning, licensed foundation weights and restricted clinical datasets remain pending.
 
 ## Installation and reproducibility
 
@@ -217,6 +243,19 @@ uvicorn biomarker_modeling.demo_api:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000 and the API documentation at /docs. Local-only, read-only demo with fictional cases and controlled PDF fixtures; install Tesseract separately for OCR. No public clinical upload. See [demo walkthrough](docs/institutional-demo.md) and [document extraction](docs/document-extraction.md).
+
+### V6 reproduction
+
+Install CPU PyTorch, then:
+
+```bash
+python -m pip install -e ".[research,boosting,advanced,dev,survival,neural]"
+python -m pytest tests/test_v6.py
+python -m biomarker_modeling.hybrid_icu --hours 48
+# Download official public sepsis directories via the workflow's AWS S3 commands.
+python -m biomarker_modeling.sepsis_research
+python -m biomarker_modeling.survival_v6
+```
 
 ## Technical design
 
@@ -275,6 +314,7 @@ Controlled PDF extraction preserves row coordinates and hashes; OCR confidence i
 | Endpoint / model extensions | `research_extensions.py`, `nhanes_v4c_endpoints.py`, `tabular_neural.py`, `foundation_models.py` |
 | V5 hospital research | `external_research.py`, `temporal_icu.py`, `advanced_readmission.py` |
 | V5 mortality linkage | `linked_mortality.py` |
+| V6 | `hybrid_icu.py`, `sepsis_research.py`, `survival_v6.py`, `deep_survival.py` |
 | Tests and CI | `tests/`, `.github/workflows/` |
 | Protocols | `docs/`, `CITATION.cff` |
 
@@ -285,8 +325,9 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | State | Work |
 | --- | --- |
 | Verified | Deterministic normalization, synthetic demo, NHANES V1–V4c, V5a public hospital outcome baselines |
-| Implemented, pending CI | V5b sequence models, expanded readmission, survival linkage and grouped bootstrap |
-| Planned | Better survival censoring analysis, paired intervals, OOD detection, abstention, clinical utility methodology, independent datasets |
+| Verified | V5b sequence models, expanded readmission, survival linkage and grouped bootstrap |
+| Implemented, pending CI | V6 hybrid ICU, sepsis, censored survival, OOD and paired stay bootstrap |
+| Planned | Semisupervised learning, formal survey survival analysis, clinical utility methodology, independent datasets |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |
 
