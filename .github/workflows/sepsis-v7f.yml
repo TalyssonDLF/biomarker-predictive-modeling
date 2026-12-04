@@ -1,0 +1,40 @@
+name: V7f sepsis selection stability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/biomarker_modeling/sepsis_v7f.py"
+      - "tests/test_sepsis_v7f.py"
+      - ".github/workflows/sepsis-v7f.yml"
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[research,boosting,advanced,dev]" "interpret-core>=0.6,<1"
+      - run: python -m pytest tests/test_sepsis_v7f.py
+      - name: Download public challenge records
+        run: |
+          for set in A B; do
+            aws s3 sync --no-sign-request --only-show-errors "s3://physionet-open/challenge-2019/1.0.0/training/training_set${set}/" "data/sepsis-v7f/training_set${set}/"
+          done
+      - run: python -m biomarker_modeling.sepsis_v7f
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v7f-sepsis-aggregate
+          path: artifacts/v7f/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        run: rm -rf data/sepsis-v7f

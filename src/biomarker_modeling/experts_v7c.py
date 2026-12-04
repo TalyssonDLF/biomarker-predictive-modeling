@@ -40,10 +40,10 @@ def routes(frame,task):
         return np.select([a&g,~a&g,a&~g],["all","no_a1c","no_fasting"],default="neither")
     return np.where(a,"all","no_a1c")
 
-def group_folds(y,g,survey):
+def group_folds(y,g,survey,seed=42):
     n=len(np.unique(g))
     if n<3:raise ValueError("Need at least three independent groups")
-    splitter=GroupKFold(3) if survey else StratifiedGroupKFold(3,shuffle=True,random_state=42)
+    splitter=GroupKFold(3) if survey else StratifiedGroupKFold(3,shuffle=True,random_state=seed)
     folds=list(splitter.split(np.zeros(len(y)),y,g))
     if any(len(np.unique(y[a]))<2 or len(np.unique(y[b]))<2 for a,b in folds):
         raise ValueError("Insufficient classes in grouped fold")

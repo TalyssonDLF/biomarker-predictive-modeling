@@ -2,7 +2,7 @@
 
 **An experimental, reproducible framework for laboratory-based and longitudinal health-outcome research.**
 
-Research protocol **V7e** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
+Research protocol **V7f** | Python package **0.6.0** | Python 3.11+ | [GitHub Actions](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions)
 
 > **Research only — not a medical device or a clinically validated model.** Do not use this software for diagnosis, screening, triage, treatment, discharge decisions or patient care. The web demonstration uses synthetic data only. Public-data experiments are separate offline research programs. No individual predictions, fitted clinical weights or source patient records are distributed.
 
@@ -313,7 +313,11 @@ Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modelin
 
 ## V7e — Ranking & Explainable Intelligence
 
-[Protocol](docs/ranking-v7e.md): additive spline GAM with fold-local scaling and matched quantile transformation, EBM main effects vs five interactions, frozen OOF empirical ranks, pairwise ranking loss, correlation-regularized simplex weights and low-margin uncertainty gate. Eleven existing binary configurations including five previously studied NHANES endpoints, ICU48 and fixed 60-month mortality; no new data or outcomes. Censoring-aware survival protocol unchanged. Historical test reuse, exploratory only. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/ranking-v7e.yml), results pending.
+[Protocol](docs/ranking-v7e.md): additive spline GAM with fold-local scaling and matched quantile transformation, EBM main effects vs five interactions, frozen OOF empirical ranks, pairwise ranking loss, correlation-regularized simplex weights and low-margin uncertainty gate. Eleven existing binary configurations including five previously studied NHANES endpoints, ICU48 and fixed 60-month mortality; no new data or outcomes. Censoring-aware survival protocol unchanged. Historical test reuse, exploratory only. [Workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/ranking-v7e.yml), [completed execution](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47184613244).
+
+## V7f — Sepsis selection stability
+
+[Protocol](docs/sepsis-v7f.md) and [workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/sepsis-v7f.yml). Compare four existing candidates on repeated grouped development folds using paired average precision against the fixed ensemble. Reserve separate partitions for calibration and threshold selection. Cohort B is an exploratory historical test. Results pending execution.
 
 ## Installation and reproducibility
 
@@ -450,7 +454,8 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | Verified | V7c nested selection, availability experts, multiseed ensembles and calibration |
 | Partially verified | V7d hard-example mining, residual correction, focal-loss ablation, Bayesian mixtures (sepsis failed) |
 | Verified | V7d.1 residual repair, strength ablation and stability-penalized mixture |
-| Implemented, pending CI | V7e rank ensemble, GAM/EBM, quantile ablation and uncertainty region mixture |
+| Executed | V7e rank ensemble, GAM/EBM, quantile ablation and uncertainty region mixture |
+| Implemented, pending CI | V7f grouped selection stability for sepsis |
 | Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |
