@@ -317,7 +317,9 @@ Artifacts: [fasting](https://github.com/TalyssonDLF/biomarker-predictive-modelin
 
 ## V7f — Sepsis selection stability
 
-[Protocol](docs/sepsis-v7f.md) and [workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/sepsis-v7f.yml). Compare four existing candidates on repeated grouped development folds using paired average precision against the fixed ensemble. Reserve separate partitions for calibration and threshold selection. Cohort B is an exploratory historical test. Results pending execution.
+[Protocol](docs/sepsis-v7f.md) and [workflow](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/workflows/sepsis-v7f.yml). Compare four existing candidates on repeated grouped development folds using paired average precision against the fixed ensemble. Reserve separate partitions for calibration and threshold selection. Cohort B is an exploratory historical test. [Successful run](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47371108917) and [aggregate report](https://github.com/TalyssonDLF/biomarker-predictive-modeling/actions/runs/47371108917/artifacts/15861488695). The rule retained the fixed ensemble. The expanded probability ensemble won 3 of 6 development folds with a mean AP delta of −0.15 percentage points. The rank ensemble won 1 of 6, with a mean AP delta of −0.49 points.
+
+On historical B (19,468 records, 147 positives), the fixed ensemble scored 75.73% ROC-AUC and 2.67% AP. The expanded probability ensemble scored 76.10% and 3.16%, respectively. Its paired 95% AP difference interval spans −0.30 to +1.47 percentage points. At their separately selected thresholds, sensitivity was 72.11% for the fixed ensemble and 45.58% for the expanded probability ensemble. These are exploratory results on a previously inspected cohort.
 
 ## Installation and reproducibility
 
@@ -455,7 +457,7 @@ All Python modules are under `src/biomarker_modeling/`. Detailed historical meth
 | Partially verified | V7d hard-example mining, residual correction, focal-loss ablation, Bayesian mixtures (sepsis failed) |
 | Verified | V7d.1 residual repair, strength ablation and stability-penalized mixture |
 | Executed | V7e rank ensemble, GAM/EBM, quantile ablation and uncertainty region mixture |
-| Implemented, pending CI | V7f grouped selection stability for sepsis |
+| Executed | V7f grouped selection stability for sepsis |
 | Planned | Targeted optimization of remaining existing endpoints, rare-event calibration, risk-coverage and survival ensemble; no expansion of disease scope |
 | Conditional on access | MIMIC-IV/eICU clinical records, TabPFN/TabICL checkpoints and license review |
 | Requires institutional review | Independently adjudicated outcomes, Brazilian validation, prospective protocols, clinical safety and regulatory evaluation |
